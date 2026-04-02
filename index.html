@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SEZPR — Sezione Generica + Profili</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d1117;--surface:#161b22;--surface2:#21262d;--surface3:#30363d;--border:#30363d;--accent:#58a6ff;--accent2:#f78166;--accent3:#3fb950;--accent4:#d2a679;--accent5:#bc8cff;--text:#e6edf3;--text2:#8b949e;--text3:#6e7681;--mono:'IBM Plex Mono',monospace;--sans:'IBM Plex Sans',sans-serif;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);height:100vh;display:flex;flex-direction:column;overflow:hidden;}
+/* HEADER */
+header{border-bottom:1px solid var(--border);padding:10px 18px;display:flex;align-items:center;gap:12px;background:var(--surface);flex-shrink:0;}
+.logo{font-family:var(--mono);font-size:13px;font-weight:600;color:var(--accent);letter-spacing:.08em;}
+.subtitle{font-size:10px;color:var(--text3);font-family:var(--mono);}
+header .sep{flex:1;}
+#statusBar{font-size:10px;color:var(--text3);font-family:var(--mono);}
+/* NAV TABS */
+.nav-tabs{display:flex;border-bottom:1px solid var(--border);background:var(--surface);flex-shrink:0;}
+.ntab{padding:9px 18px;font-family:var(--mono);font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;cursor:pointer;color:var(--text3);border-bottom:2px solid transparent;transition:all .15s;}
+.ntab:hover{color:var(--text2);}
+.ntab.active{color:var(--accent);border-bottom-color:var(--accent);}
+/* PAGES */
+.page{display:none;flex:1;overflow:hidden;}
+.page.active{display:flex;}
+/* ── PAGE 1: SEZIONE GENERICA ── */
+.main-layout{display:flex;flex:1;overflow:hidden;}
+.left-panel{width:230px;min-width:195px;border-right:1px solid var(--border);background:var(--surface);display:flex;flex-direction:column;overflow-y:auto;flex-shrink:0;}
+.panel-section{border-bottom:1px solid var(--border);padding:10px 12px;}
+.panel-title{font-family:var(--mono);font-size:9px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.12em;margin-bottom:8px;}
+.tool-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px;}
+.tool-btn{background:var(--surface2);border:1px solid var(--border);color:var(--text2);padding:6px 4px;border-radius:4px;font-size:10px;font-family:var(--mono);cursor:pointer;text-align:center;transition:all .15s;line-height:1.4;}
+.tool-btn:hover{border-color:var(--accent);color:var(--accent);background:rgba(88,166,255,.06);}
+.tool-btn.active{border-color:var(--accent);color:var(--accent);background:rgba(88,166,255,.12);}
+.tool-btn.danger:hover{border-color:var(--accent2);color:var(--accent2);}
+.tool-btn.full{grid-column:span 2;}
+.contour-list{display:flex;flex-direction:column;gap:3px;}
+.contour-item{display:flex;align-items:center;gap:6px;padding:4px 6px;border-radius:4px;background:var(--surface2);border:1px solid var(--border);font-size:10px;font-family:var(--mono);cursor:pointer;}
+.contour-item.selected{border-color:var(--accent);}
+.contour-item.hole{border-color:var(--accent2);}
+.contour-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+.contour-label{flex:1;color:var(--text2);}
+.contour-pts{color:var(--text3);font-size:9px;}
+.contour-del{color:var(--text3);cursor:pointer;padding:1px 3px;}
+.contour-del:hover{color:var(--accent2);}
+.dxf-drop{border:1px dashed var(--border);border-radius:4px;padding:10px 6px;text-align:center;cursor:pointer;color:var(--text3);font-size:10px;font-family:var(--mono);line-height:1.7;transition:all .15s;}
+.dxf-drop:hover,.dxf-drop.dragover{border-color:var(--accent);color:var(--accent);}
+.dxf-drop input{display:none;}
+.hint{font-size:9px;color:var(--text3);font-family:var(--mono);line-height:1.5;}
+.mat-row{display:grid;grid-template-columns:1fr 1fr;gap:4px;}
+.mat-input{display:flex;flex-direction:column;gap:2px;margin-bottom:3px;}
+.mat-input label{font-size:9px;color:var(--text3);font-family:var(--mono);}
+.mat-input select,.mat-input input,.unit-row select{background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:3px 6px;border-radius:4px;font-size:10px;font-family:var(--mono);width:100%;}
+.unit-row{display:flex;gap:5px;}
+.canvas-area{flex:1;display:flex;flex-direction:column;background:var(--bg);overflow:hidden;}
+.canvas-toolbar{display:flex;align-items:center;gap:6px;padding:5px 10px;border-bottom:1px solid var(--border);background:var(--surface);font-size:10px;font-family:var(--mono);color:var(--text3);flex-shrink:0;}
+.canvas-toolbar .coord{margin-left:auto;font-size:9px;}
+canvas#main{display:block;flex:1;cursor:crosshair;}
+.right-panel{width:305px;min-width:260px;border-left:1px solid var(--border);background:var(--surface);display:flex;flex-direction:column;overflow:hidden;flex-shrink:0;}
+.results-tabs{display:flex;border-bottom:1px solid var(--border);background:var(--surface2);flex-shrink:0;}
+.rtab{flex:1;padding:7px 2px;font-family:var(--mono);font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;cursor:pointer;text-align:center;color:var(--text3);border-bottom:2px solid transparent;transition:all .15s;}
+.rtab:hover{color:var(--text2);}
+.rtab.active{color:var(--accent);border-bottom-color:var(--accent);}
+.results-scroll{flex:1;overflow-y:auto;}
+.result-group{border-bottom:1px solid var(--border);padding:7px 12px;}
+.result-group-title{font-family:var(--mono);font-size:8px;color:var(--text3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:5px;}
+.result-row{display:flex;align-items:baseline;padding:2px 0;border-bottom:1px solid rgba(48,54,61,.3);}
+.result-row:last-child{border-bottom:none;}
+.result-sym{font-family:var(--mono);font-size:11px;color:var(--text2);min-width:100px;flex-shrink:0;}
+.result-sym sub,.result-sym sup{font-size:8px;}
+.result-val{font-family:var(--mono);font-size:11px;font-weight:600;color:var(--text);flex:1;text-align:right;}
+.result-unit{font-family:var(--mono);font-size:8px;color:var(--text3);margin-left:3px;min-width:24px;text-align:right;}
+.no-results{padding:28px 12px;text-align:center;color:var(--text3);font-family:var(--mono);font-size:10px;line-height:2;}
+.calc-btn{margin:9px 12px 5px;padding:8px;background:var(--accent);color:#000;border:none;border-radius:4px;font-family:var(--mono);font-size:11px;font-weight:600;cursor:pointer;transition:opacity .15s;}
+.calc-btn:hover{opacity:.85;}
+.export-row{display:flex;gap:4px;padding:0 12px 10px;}
+.export-btn{flex:1;padding:5px;background:var(--surface2);border:1px solid var(--border);color:var(--text2);border-radius:4px;font-family:var(--mono);font-size:9px;cursor:pointer;transition:all .15s;}
+.export-btn:hover{border-color:var(--accent3);color:var(--accent3);}
+.badge{display:inline-block;font-family:var(--mono);font-size:8px;padding:1px 5px;border-radius:2px;margin-right:3px;}
+.bp{background:rgba(210,166,121,.12);border:1px solid rgba(210,166,121,.3);color:var(--accent4);}
+.bpl{background:rgba(188,140,255,.1);border:1px solid rgba(188,140,255,.3);color:var(--accent5);}
+.bw{background:rgba(63,185,80,.1);border:1px solid rgba(63,185,80,.3);color:var(--accent3);}
+.bm{background:rgba(247,129,102,.1);border:1px solid rgba(247,129,102,.3);color:var(--accent2);}
+.note{font-size:8px;color:var(--text3);font-family:var(--mono);margin-top:4px;line-height:1.5;}
+/* ── PAGE 2: PROFILI DB ── */
+.db-layout{display:flex;flex:1;overflow:hidden;}
+.db-left{width:260px;border-right:1px solid var(--border);background:var(--surface);display:flex;flex-direction:column;flex-shrink:0;}
+.db-search{padding:10px 12px;border-bottom:1px solid var(--border);}
+.db-search input{width:100%;background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:6px 9px;border-radius:4px;font-family:var(--mono);font-size:11px;}
+.db-search input::placeholder{color:var(--text3);}
+.db-family-tabs{display:flex;flex-wrap:wrap;gap:3px;padding:8px 12px;border-bottom:1px solid var(--border);}
+.ftab{padding:3px 7px;font-family:var(--mono);font-size:9px;cursor:pointer;border-radius:3px;border:1px solid var(--border);color:var(--text3);transition:all .15s;}
+.ftab:hover{border-color:var(--accent);color:var(--accent);}
+.ftab.active{background:rgba(88,166,255,.15);border-color:var(--accent);color:var(--accent);}
+.db-list{flex:1;overflow-y:auto;padding:6px;}
+.db-item{padding:6px 8px;border-radius:4px;cursor:pointer;border:1px solid transparent;margin-bottom:2px;font-family:var(--mono);font-size:11px;color:var(--text2);display:flex;align-items:center;gap:8px;transition:all .12s;}
+.db-item:hover{background:var(--surface2);border-color:var(--border);}
+.db-item.selected{background:rgba(88,166,255,.1);border-color:var(--accent);color:var(--text);}
+.db-item-name{flex:1;font-weight:500;}
+.db-item-A{font-size:9px;color:var(--text3);}
+.db-center{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.db-header{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;}
+.db-profile-name{font-family:var(--mono);font-size:16px;font-weight:600;color:var(--accent);}
+.db-profile-family{font-family:var(--mono);font-size:10px;color:var(--text3);}
+.db-content{display:flex;flex:1;overflow:hidden;}
+.db-svg-area{width:240px;flex-shrink:0;border-right:1px solid var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;background:var(--bg);}
+.db-svg-area svg{max-width:200px;max-height:200px;}
+.db-dims{font-family:var(--mono);font-size:9px;color:var(--text3);margin-top:10px;text-align:center;line-height:1.7;}
+.db-results{flex:1;overflow-y:auto;padding:0;}
+.db-results-group{border-bottom:1px solid var(--border);padding:8px 14px;}
+.db-results-title{font-family:var(--mono);font-size:8px;color:var(--text3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px;}
+.db-row{display:flex;padding:2px 0;border-bottom:1px solid rgba(48,54,61,.25);}
+.db-row:last-child{border-bottom:none;}
+.db-sym{font-family:var(--mono);font-size:11px;color:var(--text2);min-width:110px;flex-shrink:0;}
+.db-sym sub,.db-sym sup{font-size:8px;}
+.db-val{font-family:var(--mono);font-size:11px;font-weight:600;color:var(--text);flex:1;text-align:right;}
+.db-unit{font-family:var(--mono);font-size:8px;color:var(--text3);margin-left:3px;min-width:28px;text-align:right;}
+.db-no-sel{flex:1;display:flex;align-items:center;justify-content:center;color:var(--text3);font-family:var(--mono);font-size:11px;text-align:center;line-height:2;}
+.db-actions{padding:8px 14px;border-top:1px solid var(--border);display:flex;gap:6px;flex-shrink:0;}
+.db-action-btn{flex:1;padding:7px;background:var(--surface2);border:1px solid var(--border);color:var(--text2);border-radius:4px;font-family:var(--mono);font-size:10px;cursor:pointer;transition:all .15s;}
+.db-action-btn:hover{border-color:var(--accent);color:var(--accent);}
+.db-action-btn.primary{background:var(--accent);color:#000;border-color:var(--accent);}
+.db-action-btn.primary:hover{opacity:.85;}
+/* scrollbar */
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:var(--surface);}
+::-webkit-scrollbar-thumb{background:var(--surface3);border-radius:3px;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">SEZPR</div>
+  <div class="subtitle">// Calcolo Sezione Generica + Database Profili Europei</div>
+  <div class="sep"></div>
+  <div id="statusBar">Pronto</div>
+</header>
+
+<div class="nav-tabs">
+  <div class="ntab active" onclick="switchPage('calc',this)">✏ Sezione Generica</div>
+  <div class="ntab" onclick="switchPage('db',this)">📐 Database Profili</div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     PAGE 1 — SEZIONE GENERICA
+═══════════════════════════════════════════════════ -->
+<div class="page active" id="page-calc">
+<div class="main-layout">
+
+<div class="left-panel">
+  <div class="panel-section">
+    <div class="panel-title">Input</div>
+    <div class="tool-grid">
+      <button class="tool-btn active full" id="btnDrawOuter" onclick="setMode('outer')">✏ Contorno Esterno</button>
+      <button class="tool-btn full" id="btnDrawHole" onclick="setMode('hole')">◯ Aggiungi Foro</button>
+      <button class="tool-btn" id="btnSelect" onclick="setMode('select')">↖ Seleziona</button>
+      <button class="tool-btn danger" onclick="clearAll()">✕ Azzera</button>
+    </div>
+  </div>
+  <div class="panel-section">
+    <div class="panel-title">Import DXF</div>
+    <div class="dxf-drop" id="dxfDrop" onclick="document.getElementById('dxfFile').click()">
+      <input type="file" id="dxfFile" accept=".dxf" onchange="loadDXF(event)">
+      📂 Trascina / clicca .dxf
+    </div>
+    <p class="hint" style="margin-top:4px">LWPOLYLINE/POLYLINE. Layer "fori" → vuoti.</p>
+  </div>
+  <div class="panel-section">
+    <div class="panel-title">Contorni</div>
+    <div class="contour-list" id="contourList">
+      <div style="font-family:var(--mono);font-size:9px;color:var(--text3)">Nessun contorno</div>
+    </div>
+  </div>
+  <div class="panel-section">
+    <div class="panel-title">Materiale</div>
+    <div class="mat-input">
+      <label>Preset</label>
+      <select id="matType" onchange="updateMat()">
+        <option value="s275">Acciaio S275</option>
+        <option value="s355">Acciaio S355</option>
+        <option value="s235">Acciaio S235</option>
+        <option value="c2530">CLS C25/30</option>
+        <option value="custom">Personalizzato</option>
+      </select>
+    </div>
+    <div class="mat-row">
+      <div class="mat-input"><label>E (MPa)</label><input type="number" id="matE" value="210000"></div>
+      <div class="mat-input"><label>fy (MPa)</label><input type="number" id="matFy" value="275"></div>
+    </div>
+    <div class="mat-row">
+      <div class="mat-input"><label>fu (MPa)</label><input type="number" id="matFu" value="430"></div>
+      <div class="mat-input"><label>ν</label><input type="number" id="matNu" value="0.3" step="0.01"></div>
+    </div>
+    <div class="mat-row">
+      <div class="mat-input"><label>ρ (kg/m³)</label><input type="number" id="matRho" value="7850"></div>
+      <div class="mat-input"><label>G (MPa)</label><input type="number" id="matG" value="80769"></div>
+    </div>
+  </div>
+  <div class="panel-section">
+    <div class="panel-title">Unità</div>
+    <div class="unit-row"><select id="unitIn" style="flex:1"><option value="1">mm</option><option value="10">cm</option><option value="1000">m</option></select></div>
+  </div>
+  <div class="panel-section">
+    <div class="panel-title">Vista</div>
+    <div class="tool-grid">
+      <button class="tool-btn" onclick="zoomFit()">⊡ Adatta</button>
+      <button class="tool-btn" onclick="toggleGrid()">⊞ Griglia</button>
+      <button class="tool-btn" onclick="toggleSnap()">⌖ Snap</button>
+      <button class="tool-btn" onclick="toggleAxes()">⊕ Assi</button>
+    </div>
+  </div>
+</div>
+
+<div class="canvas-area">
+  <div class="canvas-toolbar">
+    <span id="modeLabel" style="color:var(--accent)">CONTORNO ESTERNO</span>
+    <span>|</span><span>Click=pt</span><span>|</span><span>DblClick/↵=chiudi</span><span>|</span><span>ESC=annulla</span><span>|</span><span>Alt+drag=pan</span>
+    <div class="coord" id="coordDisplay">x:— y:—</div>
+  </div>
+  <canvas id="main"></canvas>
+</div>
+
+<div class="right-panel">
+  <div class="results-tabs">
+    <div class="rtab active" id="rt-elastic" onclick="showRTab('elastic',this)">Elastico</div>
+    <div class="rtab" id="rt-plastic" onclick="showRTab('plastic',this)">Plastico</div>
+    <div class="rtab" id="rt-warping" onclick="showRTab('warping',this)">Warping</div>
+    <div class="rtab" id="rt-material" onclick="showRTab('material',this)">Mat.</div>
+  </div>
+  <div class="results-scroll" id="resultsArea">
+    <div class="no-results">Disegna / importa<br>una sezione e premi<br>▶ CALCOLA</div>
+  </div>
+  <button class="calc-btn" onclick="calculate()">▶ CALCOLA</button>
+  <div class="export-row">
+    <button class="export-btn" onclick="exportTXT()">↓ TXT</button>
+    <button class="export-btn" onclick="exportCSV()">↓ CSV</button>
+    <button class="export-btn" onclick="exportPNG()">↓ PNG</button>
+  </div>
+</div>
+</div>
+</div><!-- end page-calc -->
+
+<!-- ══════════════════════════════════════════════════
+     PAGE 2 — DATABASE PROFILI
+═══════════════════════════════════════════════════ -->
+<div class="page" id="page-db">
+<div class="db-layout">
+
+  <div class="db-left">
+    <div class="db-search">
+      <input type="text" id="dbSearch" placeholder="🔍 Cerca profilo..." oninput="filterDB()">
+    </div>
+    <div class="db-family-tabs" id="familyTabs"></div>
+    <div class="db-list" id="dbList"></div>
+  </div>
+
+  <div class="db-center">
+    <div id="dbNoSel" class="db-no-sel">← Seleziona un profilo<br>dal database</div>
+    <div id="dbDetail" style="display:none;flex:1;display:none;flex-direction:column;overflow:hidden;">
+      <div class="db-header">
+        <div>
+          <div class="db-profile-name" id="dbProfName">—</div>
+          <div class="db-profile-family" id="dbProfFamily">—</div>
+        </div>
+        <div style="flex:1"></div>
+        <div style="font-family:var(--mono);font-size:10px;color:var(--text3)" id="dbProfWeight">—</div>
+      </div>
+      <div class="db-content">
+        <div class="db-svg-area">
+          <svg id="dbSVG" viewBox="0 0 200 200" width="200" height="200"></svg>
+          <div class="db-dims" id="dbDims">—</div>
+        </div>
+        <div class="db-results" id="dbResults"></div>
+      </div>
+      <div class="db-actions">
+        <button class="db-action-btn" onclick="exportProfileTXT()">↓ TXT</button>
+        <button class="db-action-btn" onclick="exportProfileCSV()">↓ CSV</button>
+        <button class="db-action-btn primary" onclick="loadProfileToCalc()">→ Carica in Sezione Generica</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div><!-- end page-db -->
+
+<script>
+// ══════════════════════════════════════════════════════════
+// PAGE SWITCH
+// ══════════════════════════════════════════════════════════
+function switchPage(id,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.ntab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  el.classList.add('active');
+  if(id==='calc')setTimeout(resizeCanvas,50);
+}
+
+// ══════════════════════════════════════════════════════════
+// ── SEZIONE GENERICA ENGINE ──
+// ══════════════════════════════════════════════════════════
+let contours=[],currentPts=[],mode='outer',selectedIdx=-1;
+let pan={x:0,y:0},zoom=1,showGrid=true,snapOn=true,showAxes=true,snapSize=10;
+let lastResults=null,activeRTab='elastic';
+let isPanning=false,panStart=null,lastPan=null,mouseWorld={x:0,y:0};
+const canvas=document.getElementById('main'),ctx=canvas.getContext('2d');
+
+function resizeCanvas(){canvas.width=canvas.clientWidth;canvas.height=canvas.clientHeight;renderCanvas();}
+window.addEventListener('resize',()=>{if(document.getElementById('page-calc').classList.contains('active'))resizeCanvas();});
+setTimeout(resizeCanvas,80);
+
+function w2s(wx,wy){return{x:pan.x+wx*zoom,y:canvas.height-pan.y-wy*zoom};}
+function s2w(sx,sy){return{x:(sx-pan.x)/zoom,y:(canvas.height-sy-pan.y)/zoom};}
+function snp(wx,wy){if(!snapOn)return{x:wx,y:wy};return{x:Math.round(wx/snapSize)*snapSize,y:Math.round(wy/snapSize)*snapSize};}
+
+function renderCanvas(){
+  const W=canvas.width,H=canvas.height;
+  ctx.clearRect(0,0,W,H);ctx.fillStyle='#0d1117';ctx.fillRect(0,0,W,H);
+  if(showGrid)drawGrid();
+  contours.forEach((c,i)=>drawContour(c,i));
+  if(currentPts.length>0)drawCurrent();
+  if(showAxes&&lastResults)drawAxes();
+}
+function drawGrid(){
+  const W=canvas.width,H=canvas.height,ms=snapSize*zoom,mj=ms*10;
+  ctx.save();
+  ctx.strokeStyle='rgba(48,54,61,.4)';ctx.lineWidth=.5;
+  for(let x=((pan.x%ms)+ms)%ms;x<W;x+=ms){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=(((H-pan.y)%ms)+ms)%ms;y<H;y+=ms){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+  ctx.strokeStyle='rgba(48,54,61,.75)';ctx.lineWidth=.8;
+  for(let x=((pan.x%mj)+mj)%mj;x<W;x+=mj){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=(((H-pan.y)%mj)+mj)%mj;y<H;y+=mj){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+  const o=w2s(0,0);ctx.strokeStyle='rgba(88,166,255,.2)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(o.x,0);ctx.lineTo(o.x,H);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(0,o.y);ctx.lineTo(W,o.y);ctx.stroke();
+  ctx.restore();
+}
+function drawContour(c,idx){
+  if(c.points.length<2)return;
+  const iH=c.isHole,iS=idx===selectedIdx,pts=c.points.map(p=>w2s(p.x,p.y));
+  ctx.save();ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);
+  for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i].x,pts[i].y);
+  if(c.closed){ctx.closePath();ctx.fillStyle=iH?'rgba(247,129,102,.07)':'rgba(88,166,255,.1)';ctx.fill('evenodd');}
+  ctx.strokeStyle=iH?(iS?'#f78166':'rgba(247,129,102,.65)'):(iS?'#58a6ff':'rgba(88,166,255,.6)');
+  ctx.lineWidth=iS?2:1.5;ctx.stroke();
+  pts.forEach(p=>{ctx.beginPath();ctx.arc(p.x,p.y,iS?4:2.5,0,Math.PI*2);ctx.fillStyle=iH?'#f78166':'#58a6ff';ctx.fill();});
+  ctx.restore();
+}
+function drawCurrent(){
+  const pts=currentPts.map(p=>w2s(p.x,p.y)),mS=w2s(mouseWorld.x,mouseWorld.y),iH=mode==='hole';
+  ctx.save();ctx.strokeStyle=iH?'rgba(247,129,102,.9)':'rgba(88,166,255,.9)';ctx.lineWidth=1.5;ctx.setLineDash([5,3]);
+  ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i].x,pts[i].y);ctx.lineTo(mS.x,mS.y);ctx.stroke();
+  ctx.setLineDash([]);ctx.beginPath();ctx.arc(mS.x,mS.y,4,0,Math.PI*2);ctx.strokeStyle=iH?'#f78166':'#58a6ff';ctx.lineWidth=1.5;ctx.stroke();
+  pts.forEach(p=>{ctx.beginPath();ctx.arc(p.x,p.y,3,0,Math.PI*2);ctx.fillStyle=iH?'#f78166':'#58a6ff';ctx.fill();});
+  if(pts.length>=3){ctx.beginPath();ctx.arc(pts[0].x,pts[0].y,7,0,Math.PI*2);ctx.strokeStyle='rgba(88,166,255,.4)';ctx.lineWidth=1;ctx.setLineDash([2,2]);ctx.stroke();}
+  ctx.restore();
+}
+function drawAxes(){
+  const r=lastResults,o=w2s(r.cx,r.cy),L=80;ctx.save();
+  ctx.beginPath();ctx.arc(o.x,o.y,5,0,Math.PI*2);ctx.fillStyle='#3fb950';ctx.fill();
+  ctx.strokeStyle='#3fb950';ctx.lineWidth=1.2;ctx.setLineDash([5,3]);
+  ctx.beginPath();ctx.moveTo(o.x-L,o.y);ctx.lineTo(o.x+L,o.y);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(o.x,o.y-L);ctx.lineTo(o.x,o.y+L);ctx.stroke();
+  if(r.theta!==undefined){const th=r.theta*Math.PI/180,c=Math.cos(-th),s=Math.sin(-th);
+    ctx.strokeStyle='#d2a679';ctx.lineWidth=1.5;ctx.setLineDash([6,3]);
+    ctx.beginPath();ctx.moveTo(o.x-L*c,o.y-L*s);ctx.lineTo(o.x+L*c,o.y+L*s);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(o.x+L*s,o.y-L*c);ctx.lineTo(o.x-L*s,o.y+L*c);ctx.stroke();}
+  ctx.fillStyle='#3fb950';ctx.font='9px IBM Plex Mono';ctx.setLineDash([]);ctx.fillText('G',o.x+6,o.y-6);ctx.restore();
+}
+// mouse
+canvas.addEventListener('mousemove',e=>{
+  const r=canvas.getBoundingClientRect(),sx=e.clientX-r.left,sy=e.clientY-r.top;
+  const w=s2w(sx,sy),sn=snp(w.x,w.y);mouseWorld=sn;
+  document.getElementById('coordDisplay').textContent=`x:${sn.x.toFixed(1)} y:${sn.y.toFixed(1)}`;
+  if(isPanning&&panStart){pan.x=lastPan.x+(sx-panStart.x);pan.y=lastPan.y+(sy-panStart.y);}
+  renderCanvas();
+});
+canvas.addEventListener('mousedown',e=>{
+  if(e.button===1||(e.button===0&&e.altKey)){isPanning=true;const r=canvas.getBoundingClientRect();panStart={x:e.clientX-r.left,y:e.clientY-r.top};lastPan={...pan};return;}
+  if(e.button===2)return;
+  if(mode==='select'){selectNearest(mouseWorld);return;}
+  currentPts.push({...mouseWorld});renderCanvas();
+});
+canvas.addEventListener('mouseup',e=>{if(e.button===1||(e.button===0&&e.altKey))isPanning=false;});
+canvas.addEventListener('dblclick',()=>closeCurrentContour());
+canvas.addEventListener('contextmenu',e=>{e.preventDefault();closeCurrentContour();});
+canvas.addEventListener('wheel',e=>{
+  e.preventDefault();const r=canvas.getBoundingClientRect(),sx=e.clientX-r.left,sy=e.clientY-r.top;
+  const f=e.deltaY<0?1.15:.87,wx=(sx-pan.x)/zoom,wy=(canvas.height-sy-pan.y)/zoom;
+  zoom*=f;pan.x=sx-wx*zoom;pan.y=canvas.height-sy-wy*zoom;renderCanvas();
+},{passive:false});
+canvas.addEventListener('mouseleave',()=>{isPanning=false;});
+document.addEventListener('keydown',e=>{
+  if(!document.getElementById('page-calc').classList.contains('active'))return;
+  if(e.key==='Escape')cancelCurrent();if(e.key==='Enter')closeCurrentContour();
+  if(e.key==='Delete'&&selectedIdx>=0)deleteContour(selectedIdx);
+  if(e.key==='z'&&(e.ctrlKey||e.metaKey)&&currentPts.length>0){currentPts.pop();renderCanvas();}
+});
+// contour ops
+function setMode(m){mode=m;cancelCurrent();document.querySelectorAll('#page-calc .tool-btn').forEach(b=>b.classList.remove('active'));const mp={outer:'btnDrawOuter',hole:'btnDrawHole',select:'btnSelect'};document.getElementById(mp[m]).classList.add('active');const lb={outer:'CONTORNO ESTERNO',hole:'FORO',select:'SELEZIONA'};document.getElementById('modeLabel').textContent=lb[m];}
+function closeCurrentContour(){if(currentPts.length<3){cancelCurrent();return;}contours.push({points:[...currentPts],isHole:mode==='hole',closed:true});currentPts=[];lastResults=null;updateContourList();renderCanvas();document.getElementById('statusBar').textContent=`Contorno #${contours.length} aggiunto`;}
+function cancelCurrent(){currentPts=[];renderCanvas();}
+function clearAll(){if(!confirm('Cancellare tutto?'))return;contours=[];currentPts=[];lastResults=null;selectedIdx=-1;updateContourList();document.getElementById('resultsArea').innerHTML='<div class="no-results">Disegna / importa<br>una sezione e premi<br>▶ CALCOLA</div>';renderCanvas();}
+function deleteContour(i){contours.splice(i,1);selectedIdx=-1;lastResults=null;updateContourList();renderCanvas();}
+function selectNearest(w){let best=-1,bd=Infinity;contours.forEach((c,i)=>c.points.forEach(p=>{const d=Math.hypot(p.x-w.x,p.y-w.y);if(d<bd){bd=d;best=i;}}));selectedIdx=bd<20/zoom?best:-1;updateContourList();renderCanvas();}
+function updateContourList(){const el=document.getElementById('contourList');if(!contours.length){el.innerHTML='<div style="font-family:var(--mono);font-size:9px;color:var(--text3)">Nessun contorno</div>';return;}el.innerHTML=contours.map((c,i)=>`<div class="contour-item ${i===selectedIdx?'selected':''} ${c.isHole?'hole':''}" onclick="selectContour(${i})"><div class="contour-dot" style="background:${c.isHole?'#f78166':'#58a6ff'}"></div><div class="contour-label">${c.isHole?'Foro':'Esterno'} #${i+1}</div><div class="contour-pts">${c.points.length}pt</div><div class="contour-del" onclick="event.stopPropagation();deleteContour(${i})">×</div></div>`).join('');}
+function selectContour(i){selectedIdx=i;updateContourList();renderCanvas();}
+function zoomFit(){if(!contours.length){pan={x:canvas.width/2,y:canvas.height/2};zoom=1;renderCanvas();return;}const all=contours.flatMap(c=>c.points),xs=all.map(p=>p.x),ys=all.map(p=>p.y);const mn=.18,x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);zoom=Math.min(canvas.width*(1-mn)/(x1-x0||1),canvas.height*(1-mn)/(y1-y0||1));pan.x=canvas.width/2-((x0+x1)/2)*zoom;pan.y=canvas.height/2-((y0+y1)/2)*zoom;renderCanvas();}
+function toggleGrid(){showGrid=!showGrid;renderCanvas();}
+function toggleSnap(){snapOn=!snapOn;renderCanvas();}
+function toggleAxes(){showAxes=!showAxes;renderCanvas();}
+// DXF
+function loadDXF(e){const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=ev=>parseDXF(ev.target.result);rd.readAsText(f);e.target.value='';}
+const dxfDrop=document.getElementById('dxfDrop');
+dxfDrop.addEventListener('dragover',e=>{e.preventDefault();dxfDrop.classList.add('dragover');});
+dxfDrop.addEventListener('dragleave',()=>dxfDrop.classList.remove('dragover'));
+dxfDrop.addEventListener('drop',e=>{e.preventDefault();dxfDrop.classList.remove('dragover');const f=e.dataTransfer.files[0];if(!f||!f.name.toLowerCase().endsWith('.dxf')){alert('Usa un file .dxf');return;}const rd=new FileReader();rd.onload=ev=>parseDXF(ev.target.result);rd.readAsText(f);});
+function parseDXF(text){const lines=text.split(/\r?\n/).map(l=>l.trim()),polys=[];let i=0;while(i<lines.length){if(lines[i]==='0'&&lines[i+1]==='LWPOLYLINE'){i+=2;let pts=[],closed=false,layer='0';while(i<lines.length&&lines[i]!=='0'){const c=parseInt(lines[i]),v=lines[i+1];if(c===8)layer=v;if(c===70&&(parseInt(v)&1))closed=true;if(c===10){pts.push({x:parseFloat(v),y:parseFloat(lines[i+3])});i+=2;continue;}i+=2;}if(pts.length>=3)polys.push({pts,closed,layer});continue;}if(lines[i]==='0'&&lines[i+1]==='POLYLINE'){i+=2;let layer='0',closed=false;while(i<lines.length&&!(lines[i]==='0'&&lines[i+1]==='VERTEX')&&!(lines[i]==='0'&&lines[i+1]==='SEQEND')){const c=parseInt(lines[i]);if(c===8)layer=lines[i+1];if(c===70&&(parseInt(lines[i+1])&1))closed=true;i+=2;}let pts=[];while(i<lines.length&&!(lines[i]==='0'&&lines[i+1]==='SEQEND')){if(lines[i]==='0'&&lines[i+1]==='VERTEX'){i+=2;let vx=0,vy=0;while(i<lines.length&&lines[i]!=='0'){const c=parseInt(lines[i]);if(c===10)vx=parseFloat(lines[i+1]);if(c===20)vy=parseFloat(lines[i+1]);i+=2;}pts.push({x:vx,y:vy});}else i+=2;}if(pts.length>=3)polys.push({pts,closed,layer});continue;}i++;}if(!polys.length){alert('Nessuna polilinea trovata.');return;}const sc=parseFloat(document.getElementById('unitIn').value);polys.forEach(pl=>{const iH=pl.layer.toLowerCase().includes('foro')||pl.layer.toLowerCase().includes('hole');contours.push({points:pl.pts.map(p=>({x:p.x*sc,y:p.y*sc})),isHole:iH,closed:pl.closed});});updateContourList();lastResults=null;zoomFit();document.getElementById('statusBar').textContent=`DXF: ${polys.length} polilinee`;}
+// material
+const MAT_P={s275:{E:210000,fy:275,fu:430,nu:.3,rho:7850},s355:{E:210000,fy:355,fu:510,nu:.3,rho:7850},s235:{E:210000,fy:235,fu:360,nu:.3,rho:7850},c2530:{E:31000,fy:25,fu:25,nu:.2,rho:2500}};
+function updateMat(){const t=document.getElementById('matType').value;if(t==='custom')return;const m=MAT_P[t];document.getElementById('matE').value=m.E;document.getElementById('matFy').value=m.fy;document.getElementById('matFu').value=m.fu;document.getElementById('matNu').value=m.nu;document.getElementById('matRho').value=m.rho;document.getElementById('matG').value=Math.round(m.E/(2*(1+m.nu)));}
+function getMat(){return{E:+document.getElementById('matE').value||210000,fy:+document.getElementById('matFy').value||275,fu:+document.getElementById('matFu').value||430,nu:+document.getElementById('matNu').value||.3,rho:+document.getElementById('matRho').value||7850,G:+document.getElementById('matG').value||80769};}
+// geometry
+function signedArea(pts){let a=0,n=pts.length;for(let i=0;i<n;i++){const j=(i+1)%n;a+=pts[i].x*pts[j].y-pts[j].x*pts[i].y;}return a/2;}
+function polyArea(pts){return Math.abs(signedArea(pts));}
+function polyCentroid(pts){const n=pts.length,sa=signedArea(pts);let cx=0,cy=0;for(let i=0;i<n;i++){const j=(i+1)%n,c=pts[i].x*pts[j].y-pts[j].x*pts[i].y;cx+=(pts[i].x+pts[j].x)*c;cy+=(pts[i].y+pts[j].y)*c;}return{x:cx/(6*sa),y:cy/(6*sa)};}
+function polyMoments(pts){let Ixx=0,Iyy=0,Ixy=0;const n=pts.length;for(let i=0;i<n;i++){const j=(i+1)%n,xi=pts[i].x,yi=pts[i].y,xj=pts[j].x,yj=pts[j].y,cr=xi*yj-xj*yi;Ixx+=(yi*yi+yi*yj+yj*yj)*cr;Iyy+=(xi*xi+xi*xj+xj*xj)*cr;Ixy+=(xi*yj+2*xi*yi+2*xj*yj+xj*yi)*cr;}return{Ixx:Math.abs(Ixx)/12,Iyy:Math.abs(Iyy)/12,Ixy:Ixy/24};}
+function perimPoly(pts){let p=0;for(let i=0;i<pts.length;i++){const j=(i+1)%pts.length;p+=Math.hypot(pts[j].x-pts[i].x,pts[j].y-pts[i].y);}return p;}
+function clipAbove(pts,y){const out=[],n=pts.length;for(let i=0;i<n;i++){const a=pts[i],b=pts[(i+1)%n];if(a.y>=y)out.push(a);if((a.y>=y&&b.y<y)||(a.y<y&&b.y>=y)){const t=(y-a.y)/(b.y-a.y);out.push({x:a.x+(b.x-a.x)*t,y});}}return out;}
+function clipRight(pts,x){const out=[],n=pts.length;for(let i=0;i<n;i++){const a=pts[i],b=pts[(i+1)%n];if(a.x>=x)out.push(a);if((a.x>=x&&b.x<x)||(a.x<x&&b.x>=x)){const t=(x-a.x)/(b.x-a.x);out.push({x,y:a.y+(b.y-a.y)*t});}}return out;}
+function plasticY(pts,A){const ys=pts.map(p=>p.y).sort((a,b)=>a-b);let lo=ys[0],hi=ys[ys.length-1];for(let k=0;k<80;k++){const m=(lo+hi)/2,a=Math.abs(signedArea(clipAbove(pts,m)));if(Math.abs(a-A/2)<A*1e-7)return m;a>A/2?lo=m:hi=m;}return(lo+hi)/2;}
+function plasticX(pts,A){const xs=pts.map(p=>p.x).sort((a,b)=>a-b);let lo=xs[0],hi=xs[xs.length-1];for(let k=0;k<80;k++){const m=(lo+hi)/2,a=Math.abs(signedArea(clipRight(pts,m)));if(Math.abs(a-A/2)<A*1e-7)return m;a>A/2?hi=m:lo=m;}return(lo+hi)/2;}
+function calcSxx(pts,yp){const ab=clipAbove(pts,yp),bl=clipAbove(pts.map(p=>({x:p.x,y:2*yp-p.y})),yp).map(p=>({x:p.x,y:2*yp-p.y}));const Aa=Math.abs(signedArea(ab)),Ab=Math.abs(signedArea(bl));const ga=Aa>1e-9?polyCentroid(ab):{y:yp},gb=Ab>1e-9?polyCentroid(bl):{y:yp};return Aa*Math.abs(ga.y-yp)+Ab*Math.abs(gb.y-yp);}
+function calcSyy(pts,xp){const rt=clipRight(pts,xp),lt=clipRight(pts.map(p=>({x:2*xp-p.x,y:p.y})),xp).map(p=>({x:2*xp-p.x,y:p.y}));const Ar=Math.abs(signedArea(rt)),Al=Math.abs(signedArea(lt));const gr=Ar>1e-9?polyCentroid(rt):{x:xp},gl=Al>1e-9?polyCentroid(lt):{x:xp};return Ar*Math.abs(gr.x-xp)+Al*Math.abs(gl.x-xp);}
+
+function calculate(){
+  const outers=contours.filter(c=>!c.isHole&&c.closed&&c.points.length>=3);
+  const holes=contours.filter(c=>c.isHole&&c.closed&&c.points.length>=3);
+  if(!outers.length){alert('Nessun contorno esterno chiuso.');return;}
+  let A=0,Qx=0,Qy=0;
+  const od=outers.map(c=>{const a=polyArea(c.points),g=polyCentroid(c.points);return{pts:c.points,a,gx:g.x,gy:g.y};});
+  const hd=holes.map(c=>{const a=polyArea(c.points),g=polyCentroid(c.points);return{pts:c.points,a,gx:g.x,gy:g.y};});
+  od.forEach(d=>{A+=d.a;Qx+=d.a*d.gy;Qy+=d.a*d.gx;});
+  hd.forEach(d=>{A-=d.a;Qx-=d.a*d.gy;Qy-=d.a*d.gx;});
+  if(Math.abs(A)<1e-9){alert('Area nulla.');return;}
+  const cx=Qy/A,cy=Qx/A;
+  let Jxo=0,Jyo=0,Jxyo=0;
+  od.forEach(d=>{const m=polyMoments(d.pts);Jxo+=m.Ixx;Jyo+=m.Iyy;Jxyo+=m.Ixy;});
+  hd.forEach(d=>{const m=polyMoments(d.pts);Jxo-=m.Ixx;Jyo-=m.Iyy;Jxyo-=m.Ixy;});
+  const Jx=Jxo-A*cy*cy,Jy=Jyo-A*cx*cx,Jxy=Jxyo-A*cx*cy,J0=Jx+Jy;
+  const avg=(Jx+Jy)/2,half=(Jx-Jy)/2,delt=Math.sqrt(half*half+Jxy*Jxy);
+  const J1=avg+delt,J2=avg-delt,theta=0.5*Math.atan2(-2*Jxy,Jx-Jy)*(180/Math.PI);
+  const allPts=outers.flatMap(c=>c.points),xs=allPts.map(p=>p.x),ys=allPts.map(p=>p.y);
+  const xmin=Math.min(...xs),xmax=Math.max(...xs),ymin=Math.min(...ys),ymax=Math.max(...ys);
+  const ytop=ymax-cy,ybot=cy-ymin,xleft=cx-xmin,xright=xmax-cx;
+  const Zxx_pos=Jx/ytop,Zxx_neg=Jx/ybot,Zyy_pos=Jy/xright,Zyy_neg=Jy/xleft;
+  const th=theta*Math.PI/180,cT=Math.cos(-th),sT=Math.sin(-th);
+  const rotPts=allPts.map(p=>({u:(p.x-cx)*cT+(p.y-cy)*sT,v:-(p.x-cx)*sT+(p.y-cy)*cT}));
+  const v_max=Math.max(...rotPts.map(p=>p.v)),v_min=Math.min(...rotPts.map(p=>p.v));
+  const u_max=Math.max(...rotPts.map(p=>p.u)),u_min=Math.min(...rotPts.map(p=>p.u));
+  const Z11_pos=J1/Math.abs(v_max),Z11_neg=J1/Math.abs(v_min),Z22_pos=J2/Math.abs(u_max),Z22_neg=J2/Math.abs(u_min);
+  const rx=Math.sqrt(Jx/A),ry=Math.sqrt(Jy/A),r0=Math.sqrt(J0/A),r11=Math.sqrt(J1/A),r22=Math.sqrt(J2/A);
+  let P=0;outers.forEach(c=>{P+=perimPoly(c.points);});
+  let cyp=cy,cxp=cx,Sxx_v=0,Syy_v=0;
+  try{const op=outers[0].points,Aop=polyArea(op);cyp=plasticY(op,Aop);cxp=plasticX(op,Aop);Sxx_v=calcSxx(op,cyp);Syy_v=calcSyy(op,cxp);}catch(e){}
+  const kxx_pos=Sxx_v>0?Sxx_v/Zxx_pos:0,kxx_neg=Sxx_v>0?Sxx_v/Zxx_neg:0;
+  const kyy_pos=Syy_v>0?Syy_v/Zyy_pos:0,kyy_neg=Syy_v>0?Syy_v/Zyy_neg:0;
+  const b=xmax-xmin,h=ymax-ymin,Asx=A*(h/(h+b*.9)),Asy=A*(b/(h*.9+b));
+  let betaX=0,betaY=0;
+  try{const p=outers[0].points,n=p.length;let bx=0,by=0;for(let i=0;i<n;i++){const j=(i+1)%n,xi=p[i].x-cx,yi=p[i].y-cy,xj=p[j].x-cx,yj=p[j].y-cy,cr=xi*yj-xj*yi;bx+=(xi*xi+yi*yi)*(yj+yi)*cr;by+=(xi*xi+yi*yi)*(xj+xi)*cr;}betaX=bx/(4*Jx);betaY=by/(4*Jy);}catch(e){}
+  const mat=getMat(),G_eff=mat.E/(2*(1+mat.nu));
+  const EIxx=mat.E*1e6*Jx*1e-12,EIyy=mat.E*1e6*Jy*1e-12,EA_kN=mat.E*1e3*A*1e-6,GA_kN=G_eff*1e3*Asx*1e-6,rhoLin=mat.rho*A*1e-6*9.81*1e-3;
+  lastResults={A,cx,cy,Jx,Jy,Jxy,J0,J1,J2,theta,Zxx_pos,Zxx_neg,Zyy_pos,Zyy_neg,Z11_pos,Z11_neg,Z22_pos,Z22_neg,rx,ry,r0,r11,r22,P,xmin,xmax,ymin,ymax,cyp,cxp,Sxx_v,Syy_v,kxx_pos,kxx_neg,kyy_pos,kyy_neg,Asx,Asy,betaX,betaY,mat,G_eff,EIxx,EIyy,EA_kN,GA_kN,rhoLin};
+  renderResults();renderCanvas();document.getElementById('statusBar').textContent='Calcolo completato ✓';
+}
+// result tabs
+function showRTab(tab,el){activeRTab=tab;document.querySelectorAll('.rtab').forEach(t=>t.classList.remove('active'));el.classList.add('active');if(lastResults)renderResults();}
+function fv(v,d=3){if(v===undefined||v===null||isNaN(v)||!isFinite(v))return'—';const a=Math.abs(v);if(a===0)return'0';if(a>=1e9)return(v/1e9).toFixed(d)+' ×10⁹';if(a>=1e6)return(v/1e6).toFixed(d)+' ×10⁶';if(a>=1e3)return(v/1e3).toFixed(d)+' ×10³';if(a<0.001&&a>0)return v.toExponential(3);return v.toFixed(d);}
+function rw(sym,val,unit){return`<div class="result-row"><span class="result-sym">${sym}</span><span class="result-val">${fv(val)}</span><span class="result-unit">${unit}</span></div>`;}
+function renderResults(){
+  const r=lastResults;
+  const tabs={
+    elastic:`<div class="result-group"><div class="result-group-title">Geometria</div>${rw('A',r.A,'mm²')}${rw('Perimetro',r.P,'mm')}${rw('b',(r.xmax-r.xmin),'mm')}${rw('h',(r.ymax-r.ymin),'mm')}</div><div class="result-group"><div class="result-group-title">Baricentro</div>${rw('c<sub>x</sub>',r.cx,'mm')}${rw('c<sub>y</sub>',r.cy,'mm')}</div><div class="result-group"><div class="result-group-title">Momenti Inerzia</div>${rw('I<sub>xx</sub>',r.Jx,'mm⁴')}${rw('I<sub>yy</sub>',r.Jy,'mm⁴')}${rw('I<sub>xy</sub>',r.Jxy,'mm⁴')}${rw('I<sub>0</sub>',r.J0,'mm⁴')}</div><div class="result-group"><div class="result-group-title">Moduli Elastici (Z)</div>${rw('Z<sup>+</sup><sub>xx</sub>',r.Zxx_pos,'mm³')}${rw('Z<sup>−</sup><sub>xx</sub>',r.Zxx_neg,'mm³')}${rw('Z<sup>+</sup><sub>yy</sub>',r.Zyy_pos,'mm³')}${rw('Z<sup>−</sup><sub>yy</sub>',r.Zyy_neg,'mm³')}</div><div class="result-group"><div class="result-group-title">Raggi di Inerzia</div>${rw('r<sub>x</sub>',r.rx,'mm')}${rw('r<sub>y</sub>',r.ry,'mm')}${rw('r<sub>0</sub>',r.r0,'mm')}</div><div class="result-group"><div class="result-group-title"><span class="badge bp">ASSI PRINCIPALI</span></div>${rw('I<sub>11</sub>',r.J1,'mm⁴')}${rw('I<sub>22</sub>',r.J2,'mm⁴')}${rw('Z<sup>+</sup><sub>11</sub>',r.Z11_pos,'mm³')}${rw('Z<sup>−</sup><sub>11</sub>',r.Z11_neg,'mm³')}${rw('Z<sup>+</sup><sub>22</sub>',r.Z22_pos,'mm³')}${rw('Z<sup>−</sup><sub>22</sub>',r.Z22_neg,'mm³')}${rw('r<sub>11</sub>',r.r11,'mm')}${rw('r<sub>22</sub>',r.r22,'mm')}${rw('θ',r.theta,'°')}</div>`,
+    plastic:`<div class="result-group"><div class="result-group-title"><span class="badge bpl">CENTROIDE PLASTICO</span></div>${rw('c<sub>xp</sub>',r.cxp,'mm')}${rw('c<sub>yp</sub>',r.cyp,'mm')}</div><div class="result-group"><div class="result-group-title">Moduli Plastici (S)</div>${rw('S<sub>xx</sub>',r.Sxx_v,'mm³')}${rw('S<sub>yy</sub>',r.Syy_v,'mm³')}</div><div class="result-group"><div class="result-group-title">Shape Factors (k = S/Z)</div>${rw('k<sup>+</sup><sub>xx</sub>',r.kxx_pos,'—')}${rw('k<sup>−</sup><sub>xx</sub>',r.kxx_neg,'—')}${rw('k<sup>+</sup><sub>yy</sub>',r.kyy_pos,'—')}${rw('k<sup>−</sup><sub>yy</sub>',r.kyy_neg,'—')}</div>`,
+    warping:`<div class="result-group"><div class="result-group-title"><span class="badge bw">CENTRO DI TAGLIO</span></div>${rw('x<sub>0</sub>',0,'mm')}${rw('y<sub>0</sub>',0,'mm')}<p class="note">Esatto: richiede FEM warping function</p></div><div class="result-group"><div class="result-group-title">Aree a Taglio</div>${rw('A<sub>sx</sub>',r.Asx,'mm²')}${rw('A<sub>sy</sub>',r.Asy,'mm²')}</div><div class="result-group"><div class="result-group-title">Monosimmetria (β)</div>${rw('β<sup>+</sup><sub>x</sub>',r.betaX,'mm')}${rw('β<sup>−</sup><sub>x</sub>',-r.betaX,'mm')}${rw('β<sup>+</sup><sub>y</sub>',r.betaY,'mm')}${rw('β<sup>−</sup><sub>y</sub>',-r.betaY,'mm')}</div>`,
+    material:(()=>{const m=r.mat,Mplx=r.Sxx_v*m.fy*1e-6,Melx=r.Zxx_pos*m.fy*1e-6,Mply=r.Syy_v*m.fy*1e-6,Mely=r.Zyy_pos*m.fy*1e-6,Npl=r.A*m.fy*1e-3;return`<div class="result-group"><div class="result-group-title"><span class="badge bm">MATERIALE</span></div>${rw('E',m.E,'MPa')}${rw('f<sub>y</sub>',m.fy,'MPa')}${rw('f<sub>u</sub>',m.fu,'MPa')}${rw('ν',m.nu,'—')}${rw('G',r.G_eff,'MPa')}${rw('ρ',m.rho,'kg/m³')}</div><div class="result-group"><div class="result-group-title">Rigidezze</div>${rw('EI<sub>xx</sub>',r.EIxx,'kN·m²')}${rw('EI<sub>yy</sub>',r.EIyy,'kN·m²')}${rw('EA',r.EA_kN,'kN')}${rw('Peso proprio',r.rhoLin,'kN/m')}</div><div class="result-group"><div class="result-group-title">EC3 (γM0=1.0)</div>${rw('M<sub>pl,Rd,x</sub>',Mplx,'kN·m')}${rw('M<sub>el,Rd,x</sub>',Melx,'kN·m')}${rw('M<sub>pl,Rd,y</sub>',Mply,'kN·m')}${rw('N<sub>pl,Rd</sub>',Npl,'kN')}</div>`;})()
+  };
+  document.getElementById('resultsArea').innerHTML=tabs[activeRTab]||tabs.elastic;
+}
+// export calc
+function exportTXT(){if(!lastResults){alert('Prima calcola.');return;}const r=lastResults,m=r.mat,L=v=>isFinite(v)?v.toExponential(6):'—';const lines=['CALCOLO SEZIONE GENERICA — SCS Srl Tra Professionisti','═'.repeat(50),'',`A = ${r.A.toFixed(4)} mm²`,`cx = ${r.cx.toFixed(4)} mm`,`cy = ${r.cy.toFixed(4)} mm`,`Ixx = ${L(r.Jx)} mm⁴`,`Iyy = ${L(r.Jy)} mm⁴`,`Ixy = ${L(r.Jxy)} mm⁴`,`Z+xx = ${L(r.Zxx_pos)} mm³`,`Z-xx = ${L(r.Zxx_neg)} mm³`,`rx = ${r.rx.toFixed(4)} mm`,`ry = ${r.ry.toFixed(4)} mm`,`I11 = ${L(r.J1)} mm⁴`,`I22 = ${L(r.J2)} mm⁴`,`theta = ${r.theta.toFixed(4)} °`,`Sxx = ${L(r.Sxx_v)} mm³`,`Syy = ${L(r.Syy_v)} mm³`,`k+xx = ${r.kxx_pos.toFixed(4)}`,`Asx = ${r.Asx.toFixed(2)} mm²`,`E = ${m.E} MPa`,`fy = ${m.fy} MPa`,`EIxx = ${r.EIxx.toFixed(4)} kN·m²`,`Data: ${new Date().toLocaleDateString('it-IT')}`];dl('sezione.txt',lines.join('\n'));}
+function exportCSV(){if(!lastResults){alert('Prima calcola.');return;}const r=lastResults,m=r.mat;const rows=[['A','mm',r.A],['cx','mm',r.cx],['cy','mm',r.cy],['Ixx','mm4',r.Jx],['Iyy','mm4',r.Jy],['Ixy','mm4',r.Jxy],['Z+xx','mm3',r.Zxx_pos],['Z-xx','mm3',r.Zxx_neg],['rx','mm',r.rx],['ry','mm',r.ry],['I11','mm4',r.J1],['I22','mm4',r.J2],['theta','deg',r.theta],['Sxx','mm3',r.Sxx_v],['Syy','mm3',r.Syy_v],['k+xx','',r.kxx_pos],['Asx','mm2',r.Asx],['E','MPa',m.E],['fy','MPa',m.fy]];dl('sezione.csv',['Simbolo;Unita;Valore',...rows.map(r=>r.join(';'))].join('\n'));}
+function exportPNG(){const a=document.createElement('a');a.download='sezione.png';a.href=canvas.toDataURL('image/png');a.click();}
+function dl(name,content){const b=new Blob([content],{type:'text/plain'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click();}
+
+// ══════════════════════════════════════════════════════════
+// ── DATABASE PROFILI ──
+// ══════════════════════════════════════════════════════════
+
+// Funzioni di calcolo geometrico per profili
+function calcIPE(h,b,tw,tf,r){
+  // r = fillet radius (approx, no curved fillet in polygon)
+  const A=(b*tf*2)+((h-2*tf)*tw);
+  const cy=h/2,cx=b/2;
+  const Ixx=(b*h*h*h/12)-((b-tw)*(h-2*tf)*(h-2*tf)*(h-2*tf)/12);
+  const Iyy=(2*tf*b*b*b/12)+((h-2*tf)*tw*tw*tw/12);
+  const Zxx_p=Ixx/cy,Zxx_n=Ixx/cy,Zyy_p=Iyy/cx,Zyy_n=Iyy/cx;
+  const rx=Math.sqrt(Ixx/A),ry=Math.sqrt(Iyy/A);
+  // Plastic moduli (exact for I symmetric)
+  const hw=h-2*tf;
+  const Sxx=b*tf*(h-tf)+tw*hw*hw/4;
+  const Syy=b*b*tf/2+hw*tw*tw/4;
+  const kxx=Sxx/Zxx_p;
+  const Asx=hw*tw,Asy=2*b*tf;
+  return{A,cx,cy,Ixx,Iyy,Ixy:0,Zxx_p,Zxx_n,Zyy_p,Zyy_n,rx,ry,Sxx,Syy,kxx,Asx,Asy,theta:0,J1:Ixx,J2:Iyy,r11:rx,r22:ry};
+}
+function calcHEA(h,b,tw,tf,r){return calcIPE(h,b,tw,tf,r);}
+function calcRHS(h,b,t){
+  const A=2*t*(h+b-2*t);
+  const cx=b/2,cy=h/2;
+  const Ixx=(b*h*h*h/12)-((b-2*t)*(h-2*t)*(h-2*t)*(h-2*t)/12);
+  const Iyy=(h*b*b*b/12)-((h-2*t)*(b-2*t)*(b-2*t)*(b-2*t)/12);
+  const Zxx_p=Ixx/cy,Zyy_p=Iyy/cx;
+  const rx=Math.sqrt(Ixx/A),ry=Math.sqrt(Iyy/A);
+  const Sxx=b*t*(h-t)+(h-2*t)*t*(h/2-t);
+  const Syy=h*t*(b-t)+(b-2*t)*t*(b/2-t);
+  const kxx=Sxx/Zxx_p;
+  const Asx=2*t*(h-2*t),Asy=2*t*(b-2*t);
+  return{A,cx,cy,Ixx,Iyy,Ixy:0,Zxx_p,Zxx_n:Zxx_p,Zyy_p,Zyy_n:Zyy_p,rx,ry,Sxx,Syy,kxx,Asx,Asy,theta:0,J1:Ixx,J2:Iyy,r11:rx,r22:ry};
+}
+function calcCHS(D,t){
+  const R=D/2,r=R-t;
+  const A=Math.PI*(R*R-r*r);
+  const Ixx=Math.PI*(R*R*R*R-r*r*r*r)/4;
+  const Iyy=Ixx,I0=2*Ixx;
+  const cx=R,cy=R;
+  const Zxx_p=Ixx/R,Zyy_p=Iyy/R;
+  const rx=Math.sqrt(Ixx/A),ry=rx;
+  const Sxx=4*(R*R*R-r*r*r)/3;
+  const kxx=Sxx/Zxx_p;
+  const Asx=A/2,Asy=A/2;
+  return{A,cx,cy,Ixx,Iyy,Ixy:0,I0,Zxx_p,Zxx_n:Zxx_p,Zyy_p,Zyy_n:Zyy_p,rx,ry,Sxx,Syy:Sxx,kxx,Asx,Asy,theta:0,J1:Ixx,J2:Iyy,r11:rx,r22:ry};
+}
+function calcL(h,b,t){
+  // L-section bottom-left origin
+  const A=t*(h+b-t);
+  const cx=(b*t*(b/2)+t*(h-t)*(t/2))/A;
+  const cy=(b*t*(t/2)+t*(h-t)*(t+(h-t)/2))/A;
+  const A1=b*t,A2=t*(h-t);
+  const Ixx_0=(b*t*t*t/12)+A1*(cy-t/2)*(cy-t/2)+(t*(h-t)*(h-t)*(h-t)/12)+A2*(cy-(t+(h-t)/2))*(cy-(t+(h-t)/2));
+  const Iyy_0=(t*b*b*b/12)+A1*(cx-b/2)*(cx-b/2)+((h-t)*t*t*t/12)+A2*(cx-t/2)*(cx-t/2);
+  const Ixy_0=A1*(cy-t/2)*(cx-b/2)+A2*(cy-(t+(h-t)/2))*(cx-t/2);
+  const avg=(Ixx_0+Iyy_0)/2,half=(Ixx_0-Iyy_0)/2,delt=Math.sqrt(half*half+Ixy_0*Ixy_0);
+  const J1=avg+delt,J2=avg-delt,theta=0.5*Math.atan2(-2*Ixy_0,Ixx_0-Iyy_0)*(180/Math.PI);
+  const Zxx_p=Ixx_0/(h-cy),Zxx_n=Ixx_0/cy,Zyy_p=Iyy_0/(b-cx),Zyy_n=Iyy_0/cx;
+  const rx=Math.sqrt(Ixx_0/A),ry=Math.sqrt(Iyy_0/A);
+  const Sxx=b*t*Math.abs(cy-t/2)+t*(h-t)*Math.abs(cy-(t+(h-t)/2));
+  const Syy=b*t*Math.abs(cx-b/2)+t*(h-t)*Math.abs(cx-t/2);
+  return{A,cx,cy,Ixx:Ixx_0,Iyy:Iyy_0,Ixy:Ixy_0,Zxx_p,Zxx_n,Zyy_p,Zyy_n,rx,ry,Sxx,Syy,kxx:Sxx/Zxx_p,Asx:t*(h-t),Asy:b*t,theta,J1,J2,r11:Math.sqrt(J1/A),r22:Math.sqrt(J2/A)};
+}
+function calcUPN(h,b,tw,tf){
+  // C/UPN section, web on left (standard orientation)
+  const A=2*b*tf+tw*(h-2*tf);
+  const hw=h-2*tf;
+  const cx=(2*(b*b/2)*tf+tw*tw/2*hw)/A;
+  const cy=h/2;
+  const Ixx=(tw*h*h*h/12)+2*(b*tf*tf*tf/12+b*tf*(h/2-tf/2)*(h/2-tf/2));
+  // corrected
+  const Ixx2=(b*h*h*h-(b-tw)*hw*hw*hw)/12;
+  const Iyy_f=2*(tf*b*b*b/12+b*tf*(b/2-cx)*(b/2-cx));
+  const Iyy_w=hw*tw*tw*tw/12+hw*tw*(tw/2-cx)*(tw/2-cx);
+  const Iyy=Iyy_f+Iyy_w;
+  const Zxx_p=Ixx2/cy,Zyy_p=Iyy/cx,Zyy_n=Iyy/(b-cx);
+  const rx=Math.sqrt(Ixx2/A),ry=Math.sqrt(Iyy/A);
+  const Sxx=b*tf*(h-tf)+tw*hw*hw/4;
+  return{A,cx,cy,Ixx:Ixx2,Iyy,Ixy:0,Zxx_p,Zxx_n:Zxx_p,Zyy_p,Zyy_n,rx,ry,Sxx,Syy:0,kxx:Sxx/Zxx_p,Asx:hw*tw,Asy:2*b*tf,theta:0,J1:Ixx2,J2:Iyy,r11:rx,r22:ry};
+}
+function calcSHS(b,t){return calcRHS(b,b,t);}
+
+// ── PROFILI DATA ──
+// Format: {id, family, name, dims (object), w (kg/m)}
+// Calculated on-the-fly from dims
+const FAMILIES = ['IPE','HEA','HEB','HEM','UPN','IPN','L','SHS','RHS','CHS'];
+
+const PROFILES = [
+// ── IPE ──
+{id:'ipe80',fam:'IPE',name:'IPE 80',w:6.0,dims:{h:80,b:46,tw:3.8,tf:5.2,r:5},calc:()=>calcIPE(80,46,3.8,5.2,5)},
+{id:'ipe100',fam:'IPE',name:'IPE 100',w:8.1,dims:{h:100,b:55,tw:4.1,tf:5.7,r:7},calc:()=>calcIPE(100,55,4.1,5.7,7)},
+{id:'ipe120',fam:'IPE',name:'IPE 120',w:10.4,dims:{h:120,b:64,tw:4.4,tf:6.3,r:7},calc:()=>calcIPE(120,64,4.4,6.3,7)},
+{id:'ipe140',fam:'IPE',name:'IPE 140',w:12.9,dims:{h:140,b:73,tw:4.7,tf:6.9,r:7},calc:()=>calcIPE(140,73,4.7,6.9,7)},
+{id:'ipe160',fam:'IPE',name:'IPE 160',w:15.8,dims:{h:160,b:82,tw:5.0,tf:7.4,r:9},calc:()=>calcIPE(160,82,5.0,7.4,9)},
+{id:'ipe180',fam:'IPE',name:'IPE 180',w:18.8,dims:{h:180,b:91,tw:5.3,tf:8.0,r:9},calc:()=>calcIPE(180,91,5.3,8.0,9)},
+{id:'ipe200',fam:'IPE',name:'IPE 200',w:22.4,dims:{h:200,b:100,tw:5.6,tf:8.5,r:12},calc:()=>calcIPE(200,100,5.6,8.5,12)},
+{id:'ipe220',fam:'IPE',name:'IPE 220',w:26.2,dims:{h:220,b:110,tw:5.9,tf:9.2,r:12},calc:()=>calcIPE(220,110,5.9,9.2,12)},
+{id:'ipe240',fam:'IPE',name:'IPE 240',w:30.7,dims:{h:240,b:120,tw:6.2,tf:9.8,r:15},calc:()=>calcIPE(240,120,6.2,9.8,15)},
+{id:'ipe270',fam:'IPE',name:'IPE 270',w:36.1,dims:{h:270,b:135,tw:6.6,tf:10.2,r:15},calc:()=>calcIPE(270,135,6.6,10.2,15)},
+{id:'ipe300',fam:'IPE',name:'IPE 300',w:42.2,dims:{h:300,b:150,tw:7.1,tf:10.7,r:15},calc:()=>calcIPE(300,150,7.1,10.7,15)},
+{id:'ipe330',fam:'IPE',name:'IPE 330',w:49.1,dims:{h:330,b:160,tw:7.5,tf:11.5,r:18},calc:()=>calcIPE(330,160,7.5,11.5,18)},
+{id:'ipe360',fam:'IPE',name:'IPE 360',w:57.1,dims:{h:360,b:170,tw:8.0,tf:12.7,r:18},calc:()=>calcIPE(360,170,8.0,12.7,18)},
+{id:'ipe400',fam:'IPE',name:'IPE 400',w:66.3,dims:{h:400,b:180,tw:8.6,tf:13.5,r:21},calc:()=>calcIPE(400,180,8.6,13.5,21)},
+{id:'ipe450',fam:'IPE',name:'IPE 450',w:77.6,dims:{h:450,b:190,tw:9.4,tf:14.6,r:21},calc:()=>calcIPE(450,190,9.4,14.6,21)},
+{id:'ipe500',fam:'IPE',name:'IPE 500',w:90.7,dims:{h:500,b:200,tw:10.2,tf:16.0,r:21},calc:()=>calcIPE(500,200,10.2,16.0,21)},
+{id:'ipe550',fam:'IPE',name:'IPE 550',w:106,dims:{h:550,b:210,tw:11.1,tf:17.2,r:24},calc:()=>calcIPE(550,210,11.1,17.2,24)},
+{id:'ipe600',fam:'IPE',name:'IPE 600',w:122,dims:{h:600,b:220,tw:12.0,tf:19.0,r:24},calc:()=>calcIPE(600,220,12.0,19.0,24)},
+// ── HEA ──
+{id:'hea100',fam:'HEA',name:'HEA 100',w:16.7,dims:{h:96,b:100,tw:5.0,tf:8.0,r:12},calc:()=>calcHEA(96,100,5.0,8.0,12)},
+{id:'hea120',fam:'HEA',name:'HEA 120',w:19.9,dims:{h:114,b:120,tw:5.0,tf:8.0,r:12},calc:()=>calcHEA(114,120,5.0,8.0,12)},
+{id:'hea140',fam:'HEA',name:'HEA 140',w:24.7,dims:{h:133,b:140,tw:5.5,tf:8.5,r:12},calc:()=>calcHEA(133,140,5.5,8.5,12)},
+{id:'hea160',fam:'HEA',name:'HEA 160',w:30.4,dims:{h:152,b:160,tw:6.0,tf:9.0,r:15},calc:()=>calcHEA(152,160,6.0,9.0,15)},
+{id:'hea180',fam:'HEA',name:'HEA 180',w:35.5,dims:{h:171,b:180,tw:6.0,tf:9.5,r:15},calc:()=>calcHEA(171,180,6.0,9.5,15)},
+{id:'hea200',fam:'HEA',name:'HEA 200',w:42.3,dims:{h:190,b:200,tw:6.5,tf:10.0,r:18},calc:()=>calcHEA(190,200,6.5,10.0,18)},
+{id:'hea220',fam:'HEA',name:'HEA 220',w:50.5,dims:{h:210,b:220,tw:7.0,tf:11.0,r:18},calc:()=>calcHEA(210,220,7.0,11.0,18)},
+{id:'hea240',fam:'HEA',name:'HEA 240',w:60.3,dims:{h:230,b:240,tw:7.5,tf:12.0,r:21},calc:()=>calcHEA(230,240,7.5,12.0,21)},
+{id:'hea260',fam:'HEA',name:'HEA 260',w:68.2,dims:{h:250,b:260,tw:7.5,tf:12.5,r:24},calc:()=>calcHEA(250,260,7.5,12.5,24)},
+{id:'hea280',fam:'HEA',name:'HEA 280',w:76.4,dims:{h:270,b:280,tw:8.0,tf:13.0,r:24},calc:()=>calcHEA(270,280,8.0,13.0,24)},
+{id:'hea300',fam:'HEA',name:'HEA 300',w:88.3,dims:{h:290,b:300,tw:8.5,tf:14.0,r:27},calc:()=>calcHEA(290,300,8.5,14.0,27)},
+{id:'hea320',fam:'HEA',name:'HEA 320',w:97.6,dims:{h:310,b:300,tw:9.0,tf:15.5,r:27},calc:()=>calcHEA(310,300,9.0,15.5,27)},
+{id:'hea340',fam:'HEA',name:'HEA 340',w:105,dims:{h:330,b:300,tw:9.5,tf:16.5,r:27},calc:()=>calcHEA(330,300,9.5,16.5,27)},
+{id:'hea360',fam:'HEA',name:'HEA 360',w:112,dims:{h:350,b:300,tw:10.0,tf:17.5,r:27},calc:()=>calcHEA(350,300,10.0,17.5,27)},
+{id:'hea400',fam:'HEA',name:'HEA 400',w:125,dims:{h:390,b:300,tw:11.0,tf:19.0,r:27},calc:()=>calcHEA(390,300,11.0,19.0,27)},
+{id:'hea450',fam:'HEA',name:'HEA 450',w:140,dims:{h:440,b:300,tw:11.5,tf:21.0,r:27},calc:()=>calcHEA(440,300,11.5,21.0,27)},
+{id:'hea500',fam:'HEA',name:'HEA 500',w:155,dims:{h:490,b:300,tw:12.0,tf:23.0,r:27},calc:()=>calcHEA(490,300,12.0,23.0,27)},
+// ── HEB ──
+{id:'heb100',fam:'HEB',name:'HEB 100',w:20.4,dims:{h:100,b:100,tw:6.0,tf:10.0,r:12},calc:()=>calcHEA(100,100,6.0,10.0,12)},
+{id:'heb120',fam:'HEB',name:'HEB 120',w:26.7,dims:{h:120,b:120,tw:6.5,tf:11.0,r:12},calc:()=>calcHEA(120,120,6.5,11.0,12)},
+{id:'heb140',fam:'HEB',name:'HEB 140',w:33.7,dims:{h:140,b:140,tw:7.0,tf:12.0,r:12},calc:()=>calcHEA(140,140,7.0,12.0,12)},
+{id:'heb160',fam:'HEB',name:'HEB 160',w:42.6,dims:{h:160,b:160,tw:8.0,tf:13.0,r:15},calc:()=>calcHEA(160,160,8.0,13.0,15)},
+{id:'heb180',fam:'HEB',name:'HEB 180',w:51.2,dims:{h:180,b:180,tw:8.5,tf:14.0,r:15},calc:()=>calcHEA(180,180,8.5,14.0,15)},
+{id:'heb200',fam:'HEB',name:'HEB 200',w:61.3,dims:{h:200,b:200,tw:9.0,tf:15.0,r:18},calc:()=>calcHEA(200,200,9.0,15.0,18)},
+{id:'heb220',fam:'HEB',name:'HEB 220',w:71.5,dims:{h:220,b:220,tw:9.5,tf:16.0,r:18},calc:()=>calcHEA(220,220,9.5,16.0,18)},
+{id:'heb240',fam:'HEB',name:'HEB 240',w:83.2,dims:{h:240,b:240,tw:10.0,tf:17.0,r:21},calc:()=>calcHEA(240,240,10.0,17.0,21)},
+{id:'heb260',fam:'HEB',name:'HEB 260',w:93.0,dims:{h:260,b:260,tw:10.0,tf:17.5,r:24},calc:()=>calcHEA(260,260,10.0,17.5,24)},
+{id:'heb280',fam:'HEB',name:'HEB 280',w:103,dims:{h:280,b:280,tw:10.5,tf:18.0,r:24},calc:()=>calcHEA(280,280,10.5,18.0,24)},
+{id:'heb300',fam:'HEB',name:'HEB 300',w:117,dims:{h:300,b:300,tw:11.0,tf:19.0,r:27},calc:()=>calcHEA(300,300,11.0,19.0,27)},
+{id:'heb320',fam:'HEB',name:'HEB 320',w:127,dims:{h:320,b:300,tw:11.5,tf:20.5,r:27},calc:()=>calcHEA(320,300,11.5,20.5,27)},
+{id:'heb340',fam:'HEB',name:'HEB 340',w:134,dims:{h:340,b:300,tw:12.0,tf:21.5,r:27},calc:()=>calcHEA(340,300,12.0,21.5,27)},
+{id:'heb360',fam:'HEB',name:'HEB 360',w:142,dims:{h:360,b:300,tw:12.5,tf:22.5,r:27},calc:()=>calcHEA(360,300,12.5,22.5,27)},
+{id:'heb400',fam:'HEB',name:'HEB 400',w:155,dims:{h:400,b:300,tw:13.5,tf:24.0,r:27},calc:()=>calcHEA(400,300,13.5,24.0,27)},
+{id:'heb450',fam:'HEB',name:'HEB 450',w:171,dims:{h:450,b:300,tw:14.0,tf:26.0,r:27},calc:()=>calcHEA(450,300,14.0,26.0,27)},
+{id:'heb500',fam:'HEB',name:'HEB 500',w:187,dims:{h:500,b:300,tw:14.5,tf:28.0,r:27},calc:()=>calcHEA(500,300,14.5,28.0,27)},
+// ── HEM ──
+{id:'hem100',fam:'HEM',name:'HEM 100',w:41.8,dims:{h:120,b:106,tw:12.0,tf:20.0,r:12},calc:()=>calcHEA(120,106,12.0,20.0,12)},
+{id:'hem120',fam:'HEM',name:'HEM 120',w:52.1,dims:{h:140,b:126,tw:12.5,tf:21.0,r:12},calc:()=>calcHEA(140,126,12.5,21.0,12)},
+{id:'hem140',fam:'HEM',name:'HEM 140',w:63.2,dims:{h:160,b:146,tw:13.0,tf:22.0,r:12},calc:()=>calcHEA(160,146,13.0,22.0,12)},
+{id:'hem160',fam:'HEM',name:'HEM 160',w:76.2,dims:{h:180,b:166,tw:14.0,tf:23.0,r:15},calc:()=>calcHEA(180,166,14.0,23.0,15)},
+{id:'hem180',fam:'HEM',name:'HEM 180',w:88.9,dims:{h:200,b:186,tw:14.5,tf:24.0,r:15},calc:()=>calcHEA(200,186,14.5,24.0,15)},
+{id:'hem200',fam:'HEM',name:'HEM 200',w:103,dims:{h:220,b:206,tw:15.0,tf:25.0,r:18},calc:()=>calcHEA(220,206,15.0,25.0,18)},
+{id:'hem220',fam:'HEM',name:'HEM 220',w:117,dims:{h:240,b:226,tw:15.5,tf:26.0,r:18},calc:()=>calcHEA(240,226,15.5,26.0,18)},
+{id:'hem240',fam:'HEM',name:'HEM 240',w:157,dims:{h:270,b:248,tw:18.0,tf:32.0,r:21},calc:()=>calcHEA(270,248,18.0,32.0,21)},
+{id:'hem260',fam:'HEM',name:'HEM 260',w:172,dims:{h:290,b:268,tw:18.0,tf:32.5,r:24},calc:()=>calcHEA(290,268,18.0,32.5,24)},
+{id:'hem280',fam:'HEM',name:'HEM 280',w:189,dims:{h:310,b:288,tw:18.5,tf:33.0,r:24},calc:()=>calcHEA(310,288,18.5,33.0,24)},
+{id:'hem300',fam:'HEM',name:'HEM 300',w:238,dims:{h:340,b:310,tw:21.0,tf:39.0,r:27},calc:()=>calcHEA(340,310,21.0,39.0,27)},
+// ── UPN ──
+{id:'upn80',fam:'UPN',name:'UPN 80',w:8.64,dims:{h:80,b:45,tw:6.0,tf:8.0},calc:()=>calcUPN(80,45,6.0,8.0)},
+{id:'upn100',fam:'UPN',name:'UPN 100',w:10.6,dims:{h:100,b:50,tw:6.0,tf:8.5},calc:()=>calcUPN(100,50,6.0,8.5)},
+{id:'upn120',fam:'UPN',name:'UPN 120',w:13.4,dims:{h:120,b:55,tw:7.0,tf:9.0},calc:()=>calcUPN(120,55,7.0,9.0)},
+{id:'upn140',fam:'UPN',name:'UPN 140',w:16.0,dims:{h:140,b:60,tw:7.0,tf:10.0},calc:()=>calcUPN(140,60,7.0,10.0)},
+{id:'upn160',fam:'UPN',name:'UPN 160',w:18.8,dims:{h:160,b:65,tw:7.5,tf:10.5},calc:()=>calcUPN(160,65,7.5,10.5)},
+{id:'upn180',fam:'UPN',name:'UPN 180',w:22.0,dims:{h:180,b:70,tw:8.0,tf:11.0},calc:()=>calcUPN(180,70,8.0,11.0)},
+{id:'upn200',fam:'UPN',name:'UPN 200',w:25.3,dims:{h:200,b:75,tw:8.5,tf:11.5},calc:()=>calcUPN(200,75,8.5,11.5)},
+{id:'upn220',fam:'UPN',name:'UPN 220',w:29.4,dims:{h:220,b:80,tw:9.0,tf:12.5},calc:()=>calcUPN(220,80,9.0,12.5)},
+{id:'upn240',fam:'UPN',name:'UPN 240',w:33.2,dims:{h:240,b:85,tw:9.5,tf:13.0},calc:()=>calcUPN(240,85,9.5,13.0)},
+{id:'upn260',fam:'UPN',name:'UPN 260',w:37.9,dims:{h:260,b:90,tw:10.0,tf:14.0},calc:()=>calcUPN(260,90,10.0,14.0)},
+{id:'upn280',fam:'UPN',name:'UPN 280',w:41.8,dims:{h:280,b:95,tw:10.0,tf:15.0},calc:()=>calcUPN(280,95,10.0,15.0)},
+{id:'upn300',fam:'UPN',name:'UPN 300',w:46.2,dims:{h:300,b:100,tw:10.0,tf:16.0},calc:()=>calcUPN(300,100,10.0,16.0)},
+// ── IPN ──
+{id:'ipn80',fam:'IPN',name:'IPN 80',w:5.94,dims:{h:80,b:42,tw:3.9,tf:5.9},calc:()=>calcIPE(80,42,3.9,5.9,0)},
+{id:'ipn100',fam:'IPN',name:'IPN 100',w:8.34,dims:{h:100,b:50,tw:4.5,tf:6.8},calc:()=>calcIPE(100,50,4.5,6.8,0)},
+{id:'ipn120',fam:'IPN',name:'IPN 120',w:11.1,dims:{h:120,b:58,tw:5.1,tf:7.7},calc:()=>calcIPE(120,58,5.1,7.7,0)},
+{id:'ipn140',fam:'IPN',name:'IPN 140',w:14.3,dims:{h:140,b:66,tw:5.7,tf:8.6},calc:()=>calcIPE(140,66,5.7,8.6,0)},
+{id:'ipn160',fam:'IPN',name:'IPN 160',w:17.9,dims:{h:160,b:74,tw:6.3,tf:9.5},calc:()=>calcIPE(160,74,6.3,9.5,0)},
+{id:'ipn180',fam:'IPN',name:'IPN 180',w:21.9,dims:{h:180,b:82,tw:6.9,tf:10.4},calc:()=>calcIPE(180,82,6.9,10.4,0)},
+{id:'ipn200',fam:'IPN',name:'IPN 200',w:26.2,dims:{h:200,b:90,tw:7.5,tf:11.3},calc:()=>calcIPE(200,90,7.5,11.3,0)},
+{id:'ipn220',fam:'IPN',name:'IPN 220',w:31.1,dims:{h:220,b:98,tw:8.1,tf:12.2},calc:()=>calcIPE(220,98,8.1,12.2,0)},
+{id:'ipn240',fam:'IPN',name:'IPN 240',w:36.2,dims:{h:240,b:106,tw:8.7,tf:13.1},calc:()=>calcIPE(240,106,8.7,13.1,0)},
+{id:'ipn260',fam:'IPN',name:'IPN 260',w:41.9,dims:{h:260,b:113,tw:9.4,tf:14.1},calc:()=>calcIPE(260,113,9.4,14.1,0)},
+{id:'ipn300',fam:'IPN',name:'IPN 300',w:54.2,dims:{h:300,b:125,tw:10.8,tf:16.2},calc:()=>calcIPE(300,125,10.8,16.2,0)},
+// ── L (equal leg) ──
+{id:'l30x3',fam:'L',name:'L 30×30×3',w:1.36,dims:{h:30,b:30,t:3},calc:()=>calcL(30,30,3)},
+{id:'l40x4',fam:'L',name:'L 40×40×4',w:2.42,dims:{h:40,b:40,t:4},calc:()=>calcL(40,40,4)},
+{id:'l50x5',fam:'L',name:'L 50×50×5',w:3.77,dims:{h:50,b:50,t:5},calc:()=>calcL(50,50,5)},
+{id:'l60x6',fam:'L',name:'L 60×60×6',w:5.42,dims:{h:60,b:60,t:6},calc:()=>calcL(60,60,6)},
+{id:'l70x7',fam:'L',name:'L 70×70×7',w:7.34,dims:{h:70,b:70,t:7},calc:()=>calcL(70,70,7)},
+{id:'l80x8',fam:'L',name:'L 80×80×8',w:9.63,dims:{h:80,b:80,t:8},calc:()=>calcL(80,80,8)},
+{id:'l90x9',fam:'L',name:'L 90×90×9',w:12.2,dims:{h:90,b:90,t:9},calc:()=>calcL(90,90,9)},
+{id:'l100x10',fam:'L',name:'L 100×100×10',w:15.1,dims:{h:100,b:100,t:10},calc:()=>calcL(100,100,10)},
+{id:'l120x12',fam:'L',name:'L 120×120×12',w:21.6,dims:{h:120,b:120,t:12},calc:()=>calcL(120,120,12)},
+{id:'l150x15',fam:'L',name:'L 150×150×15',w:33.8,dims:{h:150,b:150,t:15},calc:()=>calcL(150,150,15)},
+// L unequal
+{id:'l60x40x5',fam:'L',name:'L 60×40×5',w:3.79,dims:{h:60,b:40,t:5},calc:()=>calcL(60,40,5)},
+{id:'l80x40x6',fam:'L',name:'L 80×40×6',w:5.41,dims:{h:80,b:40,t:6},calc:()=>calcL(80,40,6)},
+{id:'l80x60x7',fam:'L',name:'L 80×60×7',w:7.36,dims:{h:80,b:60,t:7},calc:()=>calcL(80,60,7)},
+{id:'l100x65x7',fam:'L',name:'L 100×65×7',w:8.77,dims:{h:100,b:65,t:7},calc:()=>calcL(100,65,7)},
+{id:'l100x75x8',fam:'L',name:'L 100×75×8',w:10.9,dims:{h:100,b:75,t:8},calc:()=>calcL(100,75,8)},
+// ── SHS (quadrato cavo) ──
+{id:'shs40x3',fam:'SHS',name:'SHS 40×40×3',w:3.45,dims:{b:40,t:3},calc:()=>calcSHS(40,3)},
+{id:'shs50x3',fam:'SHS',name:'SHS 50×50×3',w:4.35,dims:{b:50,t:3},calc:()=>calcSHS(50,3)},
+{id:'shs60x4',fam:'SHS',name:'SHS 60×60×4',w:6.97,dims:{b:60,t:4},calc:()=>calcSHS(60,4)},
+{id:'shs80x4',fam:'SHS',name:'SHS 80×80×4',w:9.54,dims:{b:80,t:4},calc:()=>calcSHS(80,4)},
+{id:'shs80x5',fam:'SHS',name:'SHS 80×80×5',w:11.8,dims:{b:80,t:5},calc:()=>calcSHS(80,5)},
+{id:'shs100x4',fam:'SHS',name:'SHS 100×100×4',w:12.1,dims:{b:100,t:4},calc:()=>calcSHS(100,4)},
+{id:'shs100x5',fam:'SHS',name:'SHS 100×100×5',w:15.0,dims:{b:100,t:5},calc:()=>calcSHS(100,5)},
+{id:'shs100x6',fam:'SHS',name:'SHS 100×100×6',w:17.8,dims:{b:100,t:6},calc:()=>calcSHS(100,6)},
+{id:'shs120x5',fam:'SHS',name:'SHS 120×120×5',w:18.2,dims:{b:120,t:5},calc:()=>calcSHS(120,5)},
+{id:'shs120x6',fam:'SHS',name:'SHS 120×120×6',w:21.6,dims:{b:120,t:6},calc:()=>calcSHS(120,6)},
+{id:'shs150x6',fam:'SHS',name:'SHS 150×150×6',w:27.4,dims:{b:150,t:6},calc:()=>calcSHS(150,6)},
+{id:'shs150x8',fam:'SHS',name:'SHS 150×150×8',w:36.0,dims:{b:150,t:8},calc:()=>calcSHS(150,8)},
+{id:'shs200x8',fam:'SHS',name:'SHS 200×200×8',w:48.7,dims:{b:200,t:8},calc:()=>calcSHS(200,8)},
+{id:'shs200x10',fam:'SHS',name:'SHS 200×200×10',w:60.3,dims:{b:200,t:10},calc:()=>calcSHS(200,10)},
+{id:'shs250x10',fam:'SHS',name:'SHS 250×250×10',w:76.3,dims:{b:250,t:10},calc:()=>calcSHS(250,10)},
+// ── RHS (rettangolare cavo) ──
+{id:'rhs60x40x4',fam:'RHS',name:'RHS 60×40×4',w:5.45,dims:{h:60,b:40,t:4},calc:()=>calcRHS(60,40,4)},
+{id:'rhs80x40x4',fam:'RHS',name:'RHS 80×40×4',w:6.71,dims:{h:80,b:40,t:4},calc:()=>calcRHS(80,40,4)},
+{id:'rhs100x50x4',fam:'RHS',name:'RHS 100×50×4',w:8.86,dims:{h:100,b:50,t:4},calc:()=>calcRHS(100,50,4)},
+{id:'rhs120x60x5',fam:'RHS',name:'RHS 120×60×5',w:13.4,dims:{h:120,b:60,t:5},calc:()=>calcRHS(120,60,5)},
+{id:'rhs150x75x5',fam:'RHS',name:'RHS 150×75×5',w:17.2,dims:{h:150,b:75,t:5},calc:()=>calcRHS(150,75,5)},
+{id:'rhs150x100x6',fam:'RHS',name:'RHS 150×100×6',w:23.0,dims:{h:150,b:100,t:6},calc:()=>calcRHS(150,100,6)},
+{id:'rhs200x100x6',fam:'RHS',name:'RHS 200×100×6',w:27.4,dims:{h:200,b:100,t:6},calc:()=>calcRHS(200,100,6)},
+{id:'rhs200x100x8',fam:'RHS',name:'RHS 200×100×8',w:36.0,dims:{h:200,b:100,t:8},calc:()=>calcRHS(200,100,8)},
+{id:'rhs250x150x8',fam:'RHS',name:'RHS 250×150×8',w:48.7,dims:{h:250,b:150,t:8},calc:()=>calcRHS(250,150,8)},
+{id:'rhs300x150x8',fam:'RHS',name:'RHS 300×150×8',w:55.5,dims:{h:300,b:150,t:8},calc:()=>calcRHS(300,150,8)},
+{id:'rhs300x200x10',fam:'RHS',name:'RHS 300×200×10',w:75.9,dims:{h:300,b:200,t:10},calc:()=>calcRHS(300,200,10)},
+// ── CHS (tubo circolare) ──
+{id:'chs33x3',fam:'CHS',name:'CHS 33.7×3',w:2.26,dims:{D:33.7,t:3},calc:()=>calcCHS(33.7,3)},
+{id:'chs42x3',fam:'CHS',name:'CHS 42.4×3',w:2.91,dims:{D:42.4,t:3},calc:()=>calcCHS(42.4,3)},
+{id:'chs48x3',fam:'CHS',name:'CHS 48.3×3',w:3.38,dims:{D:48.3,t:3},calc:()=>calcCHS(48.3,3)},
+{id:'chs60x4',fam:'CHS',name:'CHS 60.3×4',w:5.55,dims:{D:60.3,t:4},calc:()=>calcCHS(60.3,4)},
+{id:'chs76x4',fam:'CHS',name:'CHS 76.1×4',w:7.11,dims:{D:76.1,t:4},calc:()=>calcCHS(76.1,4)},
+{id:'chs88x5',fam:'CHS',name:'CHS 88.9×5',w:10.3,dims:{D:88.9,t:5},calc:()=>calcCHS(88.9,5)},
+{id:'chs101x5',fam:'CHS',name:'CHS 101.6×5',w:11.9,dims:{D:101.6,t:5},calc:()=>calcCHS(101.6,5)},
+{id:'chs114x6',fam:'CHS',name:'CHS 114.3×6',w:16.0,dims:{D:114.3,t:6},calc:()=>calcCHS(114.3,6)},
+{id:'chs139x6',fam:'CHS',name:'CHS 139.7×6',w:19.8,dims:{D:139.7,t:6},calc:()=>calcCHS(139.7,6)},
+{id:'chs168x8',fam:'CHS',name:'CHS 168.3×8',w:31.6,dims:{D:168.3,t:8},calc:()=>calcCHS(168.3,8)},
+{id:'chs193x8',fam:'CHS',name:'CHS 193.7×8',w:36.6,dims:{D:193.7,t:8},calc:()=>calcCHS(193.7,8)},
+{id:'chs219x10',fam:'CHS',name:'CHS 219.1×10',w:51.6,dims:{D:219.1,t:10},calc:()=>calcCHS(219.1,10)},
+{id:'chs244x10',fam:'CHS',name:'CHS 244.5×10',w:57.8,dims:{D:244.5,t:10},calc:()=>calcCHS(244.5,10)},
+{id:'chs273x10',fam:'CHS',name:'CHS 273×10',w:65.0,dims:{D:273,t:10},calc:()=>calcCHS(273,10)},
+{id:'chs323x12',fam:'CHS',name:'CHS 323.9×12',w:93.0,dims:{D:323.9,t:12},calc:()=>calcCHS(323.9,12)},
+{id:'chs355x12',fam:'CHS',name:'CHS 355.6×12',w:102,dims:{D:355.6,t:12},calc:()=>calcCHS(355.6,12)},
+{id:'chs406x12',fam:'CHS',name:'CHS 406.4×12',w:117,dims:{D:406.4,t:12},calc:()=>calcCHS(406.4,12)},
+];
+
+// ── DB STATE ──
+let dbActiveFam='IPE',dbSelectedId=null,dbFiltered=PROFILES;
+
+function initDB(){
+  // family tabs
+  const ft=document.getElementById('familyTabs');
+  ft.innerHTML=['Tutti',...FAMILIES].map((f,i)=>`<div class="ftab ${i===1?'active':''}" onclick="setFam('${f}',this)">${f}</div>`).join('');
+  // set active to IPE (index 1)
+  renderDBList();
+}
+
+function setFam(fam,el){
+  dbActiveFam=fam;
+  document.querySelectorAll('.ftab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  renderDBList();
+}
+
+function filterDB(){
+  const q=document.getElementById('dbSearch').value.toLowerCase();
+  dbFiltered=PROFILES.filter(p=>{
+    const famOk=dbActiveFam==='Tutti'||p.fam===dbActiveFam;
+    const textOk=!q||p.name.toLowerCase().includes(q)||p.fam.toLowerCase().includes(q);
+    return famOk&&textOk;
+  });
+  // if search active, show all families
+  if(q){dbFiltered=PROFILES.filter(p=>p.name.toLowerCase().includes(q)||p.fam.toLowerCase().includes(q));}
+  renderDBList();
+}
+
+function renderDBList(){
+  // also filter by active family
+  const q=document.getElementById('dbSearch').value.toLowerCase();
+  dbFiltered=PROFILES.filter(p=>{
+    const famOk=dbActiveFam==='Tutti'||p.fam===dbActiveFam;
+    const textOk=!q||p.name.toLowerCase().includes(q)||p.fam.toLowerCase().includes(q);
+    return famOk&&textOk;
+  });
+  const el=document.getElementById('dbList');
+  if(!dbFiltered.length){el.innerHTML='<div style="font-family:var(--mono);font-size:10px;color:var(--text3);padding:12px">Nessun risultato</div>';return;}
+  el.innerHTML=dbFiltered.map(p=>`<div class="db-item ${p.id===dbSelectedId?'selected':''}" onclick="selectProfile('${p.id}')"><div class="db-item-name">${p.name}</div><div class="db-item-A">${p.w} kg/m</div></div>`).join('');
+}
+
+function selectProfile(id){
+  dbSelectedId=id;
+  renderDBList();
+  const p=PROFILES.find(p=>p.id===id);
+  if(!p)return;
+  const r=p.calc();
+  document.getElementById('dbNoSel').style.display='none';
+  const det=document.getElementById('dbDetail');
+  det.style.display='flex';det.style.flexDirection='column';
+  document.getElementById('dbProfName').textContent=p.name;
+  document.getElementById('dbProfFamily').textContent=p.fam+' — EN 10034 / EN 10219';
+  document.getElementById('dbProfWeight').textContent=`${p.w} kg/m`;
+  // dims string
+  const d=p.dims;
+  let dimStr='';
+  if(d.h&&d.b&&d.tw){dimStr=`h=${d.h} b=${d.b} tw=${d.tw} tf=${d.tf}${d.r?' r='+d.r:''} mm`;}
+  else if(d.h&&d.b&&d.t){dimStr=`h=${d.h} b=${d.b} t=${d.t} mm`;}
+  else if(d.b&&d.t&&!d.h){dimStr=`b=${d.b} t=${d.t} mm`;}
+  else if(d.D){dimStr=`D=${d.D} t=${d.t} mm`;}
+  else if(d.h&&d.t){dimStr=`h=${d.h} b=${d.b} t=${d.t} mm`;}
+  document.getElementById('dbDims').textContent=dimStr;
+  // SVG
+  renderProfileSVG(p,r);
+  // Results
+  renderProfileResults(p,r);
+}
+
+function renderProfileSVG(p,r){
+  const svg=document.getElementById('dbSVG');
+  const S=180,pad=14;const inner=S-2*pad;
+  const d=p.dims;
+  let shapes='';
+  const sc_color='#58a6ff',hole_color='#0d1117',axis_color='#3fb950',dim_color='#6e7681';
+  // compute scale
+  let W_=d.b||d.D||d.h||100,H_=d.h||d.D||d.b||100;
+  const sc=Math.min(inner/W_,inner/H_)*0.9;
+  const ox=S/2-W_*sc/2,oy=S/2-H_*sc/2;
+  function rect(x,y,w,h){return`<rect x="${ox+x*sc}" y="${oy+(H_-y-h)*sc}" width="${w*sc}" height="${h*sc}" fill="${sc_color}" opacity="0.8"/>`;}
+  if(p.fam==='IPE'||p.fam==='HEA'||p.fam==='HEB'||p.fam==='HEM'||p.fam==='IPN'){
+    const {h,b,tw,tf}=d;
+    shapes+=rect(0,h-tf,b,tf); // top flange
+    shapes+=rect((b-tw)/2,tf,tw,h-2*tf); // web
+    shapes+=rect(0,0,b,tf); // bottom flange
+  } else if(p.fam==='UPN'){
+    const {h,b,tw,tf}=d;
+    shapes+=rect(0,h-tf,b,tf);
+    shapes+=rect(0,0,b,tf);
+    shapes+=rect(0,tf,tw,h-2*tf);
+  } else if(p.fam==='L'){
+    const {h,b,t}=d;
+    shapes+=rect(0,0,b,t); // bottom horiz
+    shapes+=rect(0,0,t,h); // vertical
+  } else if(p.fam==='SHS'){
+    const {b,t}=d;W_=b;H_=b;
+    const sc2=Math.min(inner/b,inner/b)*0.9;const ox2=S/2-b*sc2/2,oy2=S/2-b*sc2/2;
+    shapes=`<rect x="${ox2}" y="${oy2}" width="${b*sc2}" height="${b*sc2}" fill="${sc_color}" opacity="0.8"/>`;
+    shapes+=`<rect x="${ox2+t*sc2}" y="${oy2+t*sc2}" width="${(b-2*t)*sc2}" height="${(b-2*t)*sc2}" fill="${hole_color}"/>`;
+  } else if(p.fam==='RHS'){
+    const {h,b,t}=d;
+    shapes+=rect(0,0,b,h);
+    shapes+=`<rect x="${ox+t*sc}" y="${oy+t*sc}" width="${(b-2*t)*sc}" height="${(H_-2*t)*sc}" fill="${hole_color}"/>`;
+  } else if(p.fam==='CHS'){
+    const {D,t}=d;W_=D;H_=D;
+    const sc2=Math.min(inner/D,inner/D)*0.9;const cx2=S/2,cy2=S/2;
+    shapes=`<circle cx="${cx2}" cy="${cy2}" r="${D/2*sc2}" fill="${sc_color}" opacity="0.8"/>`;
+    shapes+=`<circle cx="${cx2}" cy="${cy2}" r="${(D/2-t)*sc2}" fill="${hole_color}"/>`;
+  }
+  // centroid
+  const gcx=ox+r.cx*sc,gcy=oy+(H_-r.cy)*sc;
+  const axes=`<line x1="${pad}" y1="${gcy}" x2="${S-pad}" y2="${gcy}" stroke="${axis_color}" stroke-width="0.8" stroke-dasharray="4,3" opacity="0.7"/>
+    <line x1="${gcx}" y1="${pad}" x2="${gcx}" y2="${S-pad}" stroke="${axis_color}" stroke-width="0.8" stroke-dasharray="4,3" opacity="0.7"/>
+    <circle cx="${gcx}" cy="${gcy}" r="3" fill="${axis_color}"/>`;
+  svg.innerHTML=shapes+axes;
+}
+
+function fdb(v,d=3){if(v===undefined||isNaN(v)||!isFinite(v))return'—';const a=Math.abs(v);if(a===0)return'0';if(a>=1e9)return(v/1e9).toFixed(d)+' ×10⁹';if(a>=1e6)return(v/1e6).toFixed(d)+' ×10⁶';if(a>=1e3)return(v/1e3).toFixed(d)+' ×10³';return v.toFixed(d);}
+function dbrow(sym,val,unit){return`<div class="db-row"><span class="db-sym">${sym}</span><span class="db-val">${fdb(val)}</span><span class="db-unit">${unit}</span></div>`;}
+
+function renderProfileResults(p,r){
+  const fy=275,fu=430; // S275 default
+  const Mpl_x=r.Sxx*fy*1e-6,Mel_x=r.Zxx_p*fy*1e-6,Mpl_y=(r.Syy||0)*fy*1e-6,Npl=r.A*fy*1e-3;
+  document.getElementById('dbResults').innerHTML=`
+    <div class="db-results-group"><div class="db-results-title">Geometria</div>
+      ${dbrow('A',r.A,'mm²')}
+      ${dbrow('Peso',p.w,'kg/m')}
+      ${r.Ixx!==r.Iyy?dbrow('c<sub>x</sub>',r.cx,'mm'):''}
+      ${dbrow('c<sub>y</sub>',r.cy,'mm')}
+    </div>
+    <div class="db-results-group"><div class="db-results-title">Momenti Inerzia</div>
+      ${dbrow('I<sub>xx</sub>',r.Ixx,'mm⁴')}
+      ${dbrow('I<sub>yy</sub>',r.Iyy,'mm⁴')}
+      ${r.Ixy?dbrow('I<sub>xy</sub>',r.Ixy,'mm⁴'):''}
+      ${r.I0?dbrow('I<sub>0</sub>',r.I0,'mm⁴'):''}
+    </div>
+    <div class="db-results-group"><div class="db-results-title">Moduli Elastici (Z)</div>
+      ${dbrow('Z<sup>+</sup><sub>xx</sub>',r.Zxx_p,'mm³')}
+      ${dbrow('Z<sup>−</sup><sub>xx</sub>',r.Zxx_n,'mm³')}
+      ${dbrow('Z<sup>+</sup><sub>yy</sub>',r.Zyy_p,'mm³')}
+      ${dbrow('Z<sup>−</sup><sub>yy</sub>',r.Zyy_n,'mm³')}
+    </div>
+    <div class="db-results-group"><div class="db-results-title">Raggi di Inerzia</div>
+      ${dbrow('r<sub>x</sub>',r.rx,'mm')}
+      ${dbrow('r<sub>y</sub>',r.ry,'mm')}
+      ${r.theta?dbrow('θ',r.theta,'°'):''}
+    </div>
+    <div class="db-results-group"><div class="db-results-title">Moduli Plastici (S)</div>
+      ${dbrow('S<sub>xx</sub>',r.Sxx,'mm³')}
+      ${r.Syy?dbrow('S<sub>yy</sub>',r.Syy,'mm³'):''}
+      ${dbrow('k<sub>xx</sub>',r.kxx,'—')}
+    </div>
+    <div class="db-results-group"><div class="db-results-title">Aree a Taglio</div>
+      ${dbrow('A<sub>sx</sub>',r.Asx,'mm²')}
+      ${dbrow('A<sub>sy</sub>',r.Asy,'mm²')}
+    </div>
+    <div class="db-results-group"><div class="db-results-title">EC3 — S275 (γM0=1.0)</div>
+      ${dbrow('M<sub>pl,Rd,x</sub>',Mpl_x,'kN·m')}
+      ${dbrow('M<sub>el,Rd,x</sub>',Mel_x,'kN·m')}
+      ${Mpl_y?dbrow('M<sub>pl,Rd,y</sub>',Mpl_y,'kN·m'):''}
+      ${dbrow('N<sub>pl,Rd</sub>',Npl,'kN')}
+    </div>
+  `;
+}
+
+function loadProfileToCalc(){
+  const p=PROFILES.find(pr=>pr.id===dbSelectedId);if(!p)return;
+  const d=p.dims;
+  // Build polygon points
+  let pts=[],holePts=null;
+  if(p.fam==='IPE'||p.fam==='HEA'||p.fam==='HEB'||p.fam==='HEM'||p.fam==='IPN'){
+    const {h,b,tw,tf}=d;const ox=(b-tw)/2;
+    pts=[{x:0,y:0},{x:b,y:0},{x:b,y:tf},{x:ox+tw,y:tf},{x:ox+tw,y:h-tf},{x:b,y:h-tf},{x:b,y:h},{x:0,y:h},{x:0,y:h-tf},{x:ox,y:h-tf},{x:ox,y:tf},{x:0,y:tf}];
+  } else if(p.fam==='UPN'){
+    const {h,b,tw,tf}=d;
+    pts=[{x:0,y:0},{x:b,y:0},{x:b,y:tf},{x:tw,y:tf},{x:tw,y:h-tf},{x:b,y:h-tf},{x:b,y:h},{x:0,y:h}];
+  } else if(p.fam==='L'){
+    const {h,b,t}=d;pts=[{x:0,y:0},{x:b,y:0},{x:b,y:t},{x:t,y:t},{x:t,y:h},{x:0,y:h}];
+  } else if(p.fam==='SHS'){
+    const {b,t}=d;
+    pts=[{x:0,y:0},{x:b,y:0},{x:b,y:b},{x:0,y:b}];
+    holePts=[{x:t,y:t},{x:b-t,y:t},{x:b-t,y:b-t},{x:t,y:b-t}];
+  } else if(p.fam==='RHS'){
+    const {h,b,t}=d;
+    pts=[{x:0,y:0},{x:b,y:0},{x:b,y:h},{x:0,y:h}];
+    holePts=[{x:t,y:t},{x:b-t,y:t},{x:b-t,y:h-t},{x:t,y:h-t}];
+  } else if(p.fam==='CHS'){
+    const {D,t}=d,n=32,R=D/2,r_in=R-t;
+    pts=Array.from({length:n},(_,i)=>({x:R+R*Math.cos(2*Math.PI*i/n),y:R+R*Math.sin(2*Math.PI*i/n)}));
+    holePts=Array.from({length:n},(_,i)=>({x:R+r_in*Math.cos(2*Math.PI*i/n),y:R+r_in*Math.sin(2*Math.PI*i/n)}));
+  } else {
+    // generic I
+    const {h=100,b=100,tw=6,tf=10}=d;const ox=(b-tw)/2;
+    pts=[{x:0,y:0},{x:b,y:0},{x:b,y:tf},{x:ox+tw,y:tf},{x:ox+tw,y:h-tf},{x:b,y:h-tf},{x:b,y:h},{x:0,y:h},{x:0,y:h-tf},{x:ox,y:h-tf},{x:ox,y:tf},{x:0,y:tf}];
+  }
+  contours=[];
+  contours.push({points:pts,isHole:false,closed:true});
+  if(holePts)contours.push({points:holePts,isHole:true,closed:true});
+  lastResults=null;updateContourList();
+  switchPage('calc',document.querySelector('.ntab'));
+  setTimeout(()=>{zoomFit();document.getElementById('statusBar').textContent=`Profilo ${p.name} caricato`;},100);
+}
+
+function exportProfileTXT(){
+  const p=PROFILES.find(pr=>pr.id===dbSelectedId);if(!p)return;
+  const r=p.calc(),L=v=>isFinite(v)?v.toExponential(6):'—';
+  const lines=[`PROFILO: ${p.name}`,'SCS Srl Tra Professionisti — Recanati (MC)','═'.repeat(45),'',`Peso: ${p.w} kg/m`,`A = ${r.A.toFixed(2)} mm²`,`Ixx = ${L(r.Ixx)} mm⁴`,`Iyy = ${L(r.Iyy)} mm⁴`,`Z+xx = ${L(r.Zxx_p)} mm³`,`Z-xx = ${L(r.Zxx_n)} mm³`,`Z+yy = ${L(r.Zyy_p)} mm³`,`Z-yy = ${L(r.Zyy_n)} mm³`,`rx = ${r.rx.toFixed(2)} mm`,`ry = ${r.ry.toFixed(2)} mm`,`Sxx = ${L(r.Sxx)} mm³`,`kxx = ${r.kxx.toFixed(3)}`,`Asx = ${r.Asx.toFixed(2)} mm²`,`Data: ${new Date().toLocaleDateString('it-IT')}`];
+  dl(`${p.id}_risultati.txt`,lines.join('\n'));
+}
+function exportProfileCSV(){
+  const p=PROFILES.find(pr=>pr.id===dbSelectedId);if(!p)return;
+  const r=p.calc();
+  const rows=[['Simbolo','Unita','Valore'],['A','mm2',r.A],['Peso','kg/m',p.w],['Ixx','mm4',r.Ixx],['Iyy','mm4',r.Iyy],['Z+xx','mm3',r.Zxx_p],['Z-xx','mm3',r.Zxx_n],['Z+yy','mm3',r.Zyy_p],['rx','mm',r.rx],['ry','mm',r.ry],['Sxx','mm3',r.Sxx],['kxx','',r.kxx],['Asx','mm2',r.Asx]];
+  dl(`${p.id}_risultati.csv`,rows.map(r=>r.join(';')).join('\n'));
+}
+
+// init
+setTimeout(initDB,100);
+setTimeout(()=>{pan={x:canvas.width/2,y:canvas.height/2};zoom=1;renderCanvas();},120);
+</script>
+</body>
+</html>
